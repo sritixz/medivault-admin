@@ -15,7 +15,9 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const provider = await Provider.create(req.body);
+    // Only directory fields; new providers always start unverified.
+    const { name, category, address, phone, hours } = req.body || {};
+    const provider = await Provider.create({ name, category, address, phone, ...(hours ? { hours } : {}) });
     await recordAudit(req, {
       action: 'PROVIDER_ADDED',
       targetEntity: provider.name,

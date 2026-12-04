@@ -8,10 +8,12 @@ import { AuditLog } from '../models/AuditLog.js';
 import { MedicineOrder } from '../models/MedicineOrder.js';
 
 const router = express.Router();
-const DAYS = 14;
+const DEFAULT_DAYS = 14;
 
 router.get('/stats', async (req, res) => {
   try {
+    // Upload chart window: ?days=1..90 (default 14).
+    const DAYS = Math.min(90, Math.max(1, parseInt(req.query.days, 10) || DEFAULT_DAYS));
     const [
       users,
       totalRecords,

@@ -29,6 +29,19 @@ The companion app changes are on the same branch name in `medivault-flutter`.
 - New Medicine Orders tab, provider report review, working add-provider form, server-side
   search, real audit CSV export.
 
+## Follow-up fixes
+- Plans & Billing cards, the notification bell (failed OCR, new support cases, provider reports,
+  waiting orders) and the chart period buttons (today / 7 / 30 days) use live data.
+- Payment receipts open as a printable page that saves as PDF.
+- Advisories take an expiry date. OCR triage shows the real job and can ask the family to upload
+  an unlocked copy (`POST /api/ocr/:id/request-unlock`).
+- The sign-in box no longer shows the seeded admin password; signing out reloads the page; a
+  banner marks sample data when not signed in.
+- The console still works when the CDN icon/chart scripts or browser storage are unavailable.
+- `POST /api/providers` only accepts directory fields (new providers start unverified);
+  `POST /api/ocr/simulate` is disabled in production.
+- New end-to-end test covering the admin routes.
+
 ## Testing
 - `cd server && npm test`: 33 tests, 32 pass, 1 skipped (the end-to-end suite; set
   `MONGO_URI_TEST` to a MongoDB database to run it).

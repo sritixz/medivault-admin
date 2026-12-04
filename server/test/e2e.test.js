@@ -47,6 +47,9 @@ if (!MONGO) {
   const { Vaccination } = await import('../src/models/Vaccination.js');
   const { EmergencyProfile } = await import('../src/models/EmergencyProfile.js');
   const { Vital } = await import('../src/models/Vital.js');
+  const { AdminUser } = await import('../src/models/AdminUser.js');
+  const { OCRJob } = await import('../src/models/OCRJob.js');
+  const { Provider } = await import('../src/models/Provider.js');
   const reminders = await import('../src/services/reminders.js');
   const demo = await import('../src/demoData.js');
   const { loadContract } = await import('./flutterContract.js');
@@ -467,5 +470,80 @@ if (!MONGO) {
     assert.equal((await call('DELETE', '/api/app/family/vikram?confirm=true')).status, 400, 'Self cannot be removed');
     ok(await call('POST', '/api/app/auth/logout', { body: { refreshToken: S.refresh } }));
     assert.equal((await call('GET', '/api/app/me')).status, 401);
+  });
+  // Super Admin console routes, run last because suspending the account signs the app out.
+  test('admin console: dashboard, users, orders, break-glass, OCR, providers, export, suspend', async () => {
+    await AdminUser.create({ name: 'Test Admin', email: 'admin@e2e.test', passwordHash: await AdminUser.hashPassword('Adm1n!pass'), role: 'SUPER_ADMIN', isActive: true });
+    assert.equal((await call('POST', '/api/auth/login', { token: null, body: { email: 'admin@e2e.test', password: 'wrong' } })).status, 401);
+    const admin = ok(await call('POST', '/api/auth/login', { token: null, body: { email: 'admin@e2e.test', password: 'Adm1n!pass' } })).token;
+    const A = { token: admin };
+    assert.equal((await call('GET', '/api/dashboard/stats', { token: null })).status, 401, 'admin routes need a token');
+
+    const app = await signIn({ email: 'Vikram@Example.com' });
+    const U = { token: app.accessToken };
+
+    const stats = ok(await call('GET', '/api/dashboard/stats?days=7', A));
+    assert.equal(stats.ingestion.days.length, 7);
+    assert.equal(stats.ingestion.camera.length, 7);
+    assert.ok(stats.totalRecords > 0);
+
+    const users = ok(await call('GET', '/api/users?q=vikram', A)).users;
+    const owner = users.find((u) => String(u._id) === String(S.ownerId));
+    assert.ok(owner && owner.recordTotal > 0);
+    const detail = ok(await call('GET', `/api/users/${owner._id}`, A));
+    assert.ok(detail.appSessions.length >= 1, 'signed-in device is listed');
+    assert.equal(detail.stats.records, owner.recordTotal);
+    assert.equal((await call('GET', '/api/users/not-an-id', A)).status, 404);
+
+    // Medicine order: app places it, admin moves it along; illegal jumps are refused.
+    const placed = ok(await call('POST', '/api/app/medicine-orders', { ...U, body: { memberId: 'vikram', items: [{ name: 'Atorvastatin 10 mg', quantity: 10 }], deliveryAddress: '12 MG Road, New Delhi 110001', contactPhone: '+919876543210' } }), 201).order;
+    const listed = ok(await call('GET', '/api/orders?status=requested', A)).orders.find((o) => o.orderCode === placed.orderCode);
+    assert.ok(listed, 'new order is listed');
+    assert.equal(listed.customerName, 'Vikram Sharma');
+    ok(await call('PATCH', `/api/orders/${listed._id}/status`, { ...A, body: { status: 'confirmed' } }));
+    assert.equal((await call('PATCH', `/api/orders/${listed._id}/status`, { ...A, body: { status: 'delivered' } })).status, 409);
+    ok(await call('PATCH', `/api/orders/${listed._id}/status`, { ...A, body: { status: 'dispatched' } }));
+    assert.equal((await call('GET', '/api/orders?status=bogus', A)).status, 400);
+    const appNotes = ok(await call('GET', '/api/app/notifications', U));
+    assert.ok(JSON.stringify(appNotes).includes(placed.orderCode), 'family was notified about the order');
+
+    // Break-glass: list hides document text; opening needs the admin password and is audited.
+    const recs = ok(await call('GET', '/api/records', A)).records;
+    assert.ok(recs.length > 0);
+    assert.ok(recs.every((r) => r.ocr?.text === undefined), 'list does not include document text');
+    assert.equal((await call('POST', `/api/records/${recs[0]._id}/break-glass`, { ...A, body: { reason: 'Support' } })).status, 400);
+    assert.equal((await call('POST', `/api/records/${recs[0]._id}/break-glass`, { ...A, body: { reason: 'Support', password: 'nope' } })).status, 403);
+    const opened = ok(await call('POST', `/api/records/${recs[0]._id}/break-glass`, { ...A, body: { reason: 'Support', password: 'Adm1n!pass' } }));
+    assert.equal(String(opened.record._id), String(recs[0]._id));
+    const actions = ok(await call('GET', '/api/audit', A)).logs.map((l) => l.action);
+    assert.ok(actions.includes('BREAK_GLASS_DENIED') && actions.includes('BREAK_GLASS_DECRYPT'));
+
+    // OCR: jobs from app uploads can be retried for real and the family can be asked to unlock.
+    const job = await OCRJob.findOne({ recordId: { $ne: null } }).sort({ createdAt: -1 });
+    assert.ok(job, 'app uploads create OCR jobs');
+    const jobsBefore = await OCRJob.countDocuments();
+    const retried = ok(await call('POST', `/api/ocr/${job._id}/retry`, A)).job;
+    assert.equal(String(retried._id), String(job._id));
+    assert.equal(await OCRJob.countDocuments(), jobsBefore, 'retry keeps one row per job');
+    ok(await call('POST', `/api/ocr/${job._id}/request-unlock`, A));
+    const sample = await OCRJob.create({ jobCode: 'OCR-SAMPLE', userName: 'Sample user', fileName: 'x.pdf', stage: 'Failed' });
+    assert.equal((await call('POST', `/api/ocr/${sample._id}/request-unlock`, A)).status, 409);
+
+    // Providers: new entries cannot be created already verified.
+    const prov = ok(await call('POST', '/api/providers', { ...A, body: { name: 'E2E Clinic', category: 'General Clinic', address: '1 Test Road', phone: '+911100000000', verified: true } }), 201).provider;
+    assert.equal(prov.verified, false);
+    assert.equal((await Provider.findById(prov._id)).verified, false);
+
+    // DPDP export on the user's behalf includes medicine orders.
+    const exp = ok(await call('POST', `/api/users/${owner._id}/export`, A));
+    assert.ok(Array.isArray(exp.medicineOrders) && exp.medicineOrders.some((o) => o.orderCode === placed.orderCode));
+
+    // Signing a device out, then suspending, cuts off the app.
+    const sid = detail.appSessions[0].sessionId;
+    ok(await call('DELETE', `/api/users/${owner._id}/sessions/${encodeURIComponent(sid)}`, A));
+    const again = await signIn({ email: 'Vikram@Example.com' });
+    ok(await call('PATCH', `/api/users/${owner._id}/status`, { ...A, body: { status: 'suspended', reason: 'E2E check' } }));
+    assert.ok([401, 403].includes((await call('GET', '/api/app/me', { token: again.accessToken })).status), 'suspended account is signed out');
+    ok(await call('PATCH', `/api/users/${owner._id}/status`, { ...A, body: { status: 'active' } }));
   });
 }
