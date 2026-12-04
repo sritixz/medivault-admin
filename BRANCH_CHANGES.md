@@ -43,7 +43,8 @@ The companion app changes are on the same branch name in `medivault-flutter`.
 - New end-to-end test covering the admin routes.
 
 ## Testing
-- `cd server && npm test`: 33 tests, 32 pass, 1 skipped (the end-to-end suite; set
-  `MONGO_URI_TEST` to a MongoDB database to run it).
-- Not yet run: the admin console in a browser against a live server, and the new admin routes
-  against a real database.
+- `cd server && npm test` without a database: 33 tests, 32 pass, 1 skipped (the end-to-end suite).
+- With MongoDB 7.0 (`MONGO_URI_TEST=mongodb://127.0.0.1:27017/medivault_e2e_test npm test`):
+  49 tests, 49 pass, including the new admin console test.
+- Admin console checked in a browser against a seeded local server: sign-in, dashboard, billing,
+  bell menu, chart periods, user drawer, orders tab, break-glass refusal and audit log.

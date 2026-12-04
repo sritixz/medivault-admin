@@ -34,6 +34,7 @@ if (!MONGO) {
     GOOGLE_MAPS_API_KEY: '',
     OTP_DEV_ECHO: 'true',
     OTP_DEMO_CODE: '',
+    OTP_RESEND_COOLDOWN_SECONDS: '0', // the suite signs the same account in several times
     PUBLIC_BASE_URL: 'http://localhost',
   });
 
@@ -519,8 +520,13 @@ if (!MONGO) {
     assert.ok(actions.includes('BREAK_GLASS_DENIED') && actions.includes('BREAK_GLASS_DECRYPT'));
 
     // OCR: jobs from app uploads can be retried for real and the family can be asked to unlock.
-    const job = await OCRJob.findOne({ recordId: { $ne: null } }).sort({ createdAt: -1 });
-    assert.ok(job, 'app uploads create OCR jobs');
+    const appJobs = await OCRJob.find({ recordId: { $ne: null } }).sort({ createdAt: -1 });
+    assert.ok(appJobs.length, 'app uploads create OCR jobs');
+    const liveIds = new Set((await MedicalRecord.find({ _id: { $in: appJobs.map((j) => j.recordId) } }).select('_id')).map((r) => String(r._id)));
+    const gone = appJobs.find((j) => !liveIds.has(String(j.recordId)));
+    if (gone) assert.equal((await call('POST', `/api/ocr/${gone._id}/retry`, A)).status, 404, 'deleted record');
+    const job = appJobs.find((j) => liveIds.has(String(j.recordId)));
+    assert.ok(job, 'an OCR job whose record still exists');
     const jobsBefore = await OCRJob.countDocuments();
     const retried = ok(await call('POST', `/api/ocr/${job._id}/retry`, A)).job;
     assert.equal(String(retried._id), String(job._id));
@@ -541,7 +547,7 @@ if (!MONGO) {
     // Signing a device out, then suspending, cuts off the app.
     const sid = detail.appSessions[0].sessionId;
     ok(await call('DELETE', `/api/users/${owner._id}/sessions/${encodeURIComponent(sid)}`, A));
-    const again = await signIn({ email: 'Vikram@Example.com' });
+    const again = await signIn({ phone: demo.DEMO_PHONE });
     ok(await call('PATCH', `/api/users/${owner._id}/status`, { ...A, body: { status: 'suspended', reason: 'E2E check' } }));
     assert.ok([401, 403].includes((await call('GET', '/api/app/me', { token: again.accessToken })).status), 'suspended account is signed out');
     ok(await call('PATCH', `/api/users/${owner._id}/status`, { ...A, body: { status: 'active' } }));
