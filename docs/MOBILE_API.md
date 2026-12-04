@@ -227,6 +227,16 @@ Deliberate differences: ids are strings, and the demo appointment is dated 2026-
 
 With `OTP_DEMO_CODE=123456` in `.env` (development only), the demo user can sign in with the same code the Flutter mock login uses.
 
+### End-to-end test
+
+`test/e2e.test.js` runs the real app against a real MongoDB. It seeds the demo data, signs in with OTP and exercises every feature group the way the app's screens do (family, records with upload/OCR/encryption/duplicates/pages/versions, medicines and doses, appointments, insurance and claims, vaccinations, vitals, emergency card, shares, home, timeline, summary, search, reminders and the scheduler, notifications, nearby, plans, caregivers, support, orders, export, logout). It is skipped unless `MONGO_URI_TEST` is set; the database name must contain `test` because it is dropped before and after.
+
+```bash
+MONGO_URI_TEST=mongodb://127.0.0.1:27017/medivault_e2e_test npm test
+```
+
+Note: `POST /auth/otp/verify` answers `201` when it creates the account and `200` otherwise.
+
 ## Changes needed in the Flutter app
 
 - Replace `MockData` with an HTTP client (for example `dio`) pointed at `/api/app`, with a token interceptor that refreshes on `TOKEN_EXPIRED` and stores the rotated refresh token in secure storage.

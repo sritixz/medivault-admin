@@ -79,7 +79,9 @@ if (!MONGO) {
   async function signIn(contact) {
     const req = ok(await call('POST', '/api/app/auth/otp/request', { token: null, body: contact }));
     assert.match(req.devCode, /^\d{6}$/);
-    return ok(await call('POST', '/api/app/auth/otp/verify', { token: null, body: { ...contact, code: req.devCode, device: { name: 'Pixel 8', platform: 'android', appVersion: '1.0.0' } } }));
+    const res = await call('POST', '/api/app/auth/otp/verify', { token: null, body: { ...contact, code: req.devCode, device: { name: 'Pixel 8', platform: 'android', appVersion: '1.0.0' } } });
+    // 201 when the account was just created, 200 for an existing account.
+    return ok(res, res.body?.isNewUser ? 201 : 200);
   }
 
   const PDF = Buffer.from('%PDF-1.4\n1 0 obj<< /Type /Catalog >>endobj\ntrailer<< /Root 1 0 R >>\n%%EOF\n');
@@ -226,8 +228,14 @@ if (!MONGO) {
     assert.deepEqual(ok(await call('PUT', `/api/app/records/${r.id}/pages/order`, { body: { fileIds: order } })).record.pages.map((p) => p.fileId), order);
     const PDF2 = Buffer.concat([PDF, Buffer.from('% v2\n')]);
     const versioned = ok(await call('POST', `/api/app/records/${r.id}/versions`, { form: fileForm({}, [['v2.pdf', PDF2, 'application/pdf']]) }));
-    assert.equal(versioned.record.currentVersion, 2);
-    assert.ok(versioned.record.versions.length >= 2);
+    // Adding a page already kept the earlier page set as a version, so this upload is one more.
+    assert.equal(withPage.record.currentVersion, 2);
+    assert.equal(versioned.record.currentVersion, 3);
+    assert.equal(versioned.record.versions.length, 3);
+    assert.equal(versioned.record.pageCount, 1);
+    const old = versioned.record.versions.find((v) => v.versionNo === 1);
+    const oldFile = await call('GET', `/api/app/records/${r.id}/files/${old.pages[0].fileId}`);
+    assert.ok(Buffer.compare(oldFile.body, PDF) === 0, 'original file is kept and still downloads');
   });
 
   test('records: edit / bookmark / archive / delete (document_detail_screen, AppState)', async () => {
