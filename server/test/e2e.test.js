@@ -407,7 +407,7 @@ if (!MONGO) {
     const near = ok(await call('GET', `/api/app/nearby?lat=28.6139&lng=77.2090&category=${cats[0].id}`));
     assert.ok(Array.isArray(near.results));
     assert.equal((await call('GET', '/api/app/nearby')).status, 400);
-    ok(await call('POST', '/api/app/nearby/report', { body: { placeId: near.results[0]?.placeId || 'test-place', name: near.results[0]?.name || 'Test', issue: 'wrong_phone', details: 'Number changed' } }), 201);
+    ok(await call('POST', '/api/app/nearby/report', { body: { placeId: near.results[0]?.placeId || 'test-place', placeName: near.results[0]?.name || 'Test', message: 'Phone number has changed', suggestedPhone: '011-8844' } }), 201);
   });
 
   test('plans (membership_screen): checkout, confirm, downgrade', async () => {
