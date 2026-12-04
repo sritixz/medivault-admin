@@ -5,8 +5,10 @@ import { OCRJob } from '../models/OCRJob.js';
 import { SupportTicket } from '../models/SupportTicket.js';
 import { SubscriptionTransaction } from '../models/SubscriptionTransaction.js';
 import { AuditLog } from '../models/AuditLog.js';
+import { MedicineOrder } from '../models/MedicineOrder.js';
 
 const router = express.Router();
+const DAYS = 14;
 
 router.get('/stats', async (req, res) => {
   try {
@@ -18,6 +20,8 @@ router.get('/stats', async (req, res) => {
       transactions,
       recentAudit,
       categoryAgg,
+      openOrders,
+      ingestionAgg,
     ] = await Promise.all([
       User.find().lean(),
       MedicalRecord.countDocuments(),
@@ -26,7 +30,23 @@ router.get('/stats', async (req, res) => {
       SubscriptionTransaction.find({ status: 'Success' }).lean(),
       AuditLog.find().sort({ createdAt: -1 }).limit(6).lean(),
       MedicalRecord.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }]),
+      MedicineOrder.countDocuments({ status: { $in: ['requested', 'confirmed', 'dispatched'] } }),
+      // Uploads per day for the last 14 days, split by how the document arrived.
+      MedicalRecord.aggregate([
+        { $match: { createdAt: { $gte: new Date(Date.now() - DAYS * 86400000) } } },
+        {
+          $group: {
+            _id: { day: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, source: '$uploadSource' },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
     ]);
+
+    const days = [];
+    for (let i = DAYS - 1; i >= 0; i--) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+    const series = (sources) =>
+      days.map((d) => ingestionAgg.filter((a) => a._id.day === d && sources.includes(a._id.source)).reduce((s, a) => s + a.count, 0));
 
     const totalUsers = users.length;
     const totalFamilyMembers = users.reduce(
@@ -57,8 +77,15 @@ router.get('/stats', async (req, res) => {
         pending: pendingOcr,
         failed: failedOcr,
       },
+      openOrders,
       categories: categoryAgg,
       recentActivity: recentAudit,
+      ingestion: {
+        days,
+        camera: series(['camera', 'gallery']),
+        pdf: series(['pdf_upload']),
+        manual: series(['manual']),
+      },
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

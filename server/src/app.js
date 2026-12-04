@@ -17,6 +17,7 @@ import communicationsRoutes from './routes/communications.js';
 import supportRoutes from './routes/support.js';
 import billingRoutes from './routes/billing.js';
 import auditRoutes from './routes/audit.js';
+import ordersRoutes from './routes/orders.js';
 
 import mobileApi from './mobile/index.js';
 import publicPages from './mobile/public.js';
@@ -61,6 +62,7 @@ export function createApp() {
   app.use('/api/tickets', requireSuperAdmin, supportRoutes);
   app.use('/api/billing', requireSuperAdmin, billingRoutes);
   app.use('/api/audit', requireSuperAdmin, auditRoutes);
+  app.use('/api/orders', requireSuperAdmin, ordersRoutes);
 
   // Admin console frontend
   app.use(express.static(clientDir));

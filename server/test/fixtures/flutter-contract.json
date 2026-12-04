@@ -8,10 +8,11 @@
       "age": "int",
       "initials": "String",
       "color": "String",
-      "bloodGroup": "String"
+      "bloodGroup": "String",
+      "isSelf": "bool"
     },
     "MedicalRecord": {
-      "id": "int",
+      "id": "String",
       "title": "String",
       "category": "String",
       "memberId": "String",
@@ -21,10 +22,12 @@
       "notes": "String",
       "bookmarked": "bool",
       "archived": "bool",
-      "tags": "List<String>"
+      "tags": "List<String>",
+      "hasFile": "bool",
+      "pageCount": "int"
     },
     "MedicineItem": {
-      "id": "int",
+      "id": "String",
       "name": "String",
       "dose": "String",
       "time": "String",
@@ -33,7 +36,7 @@
       "completed": "bool"
     },
     "AppointmentItem": {
-      "id": "int",
+      "id": "String",
       "title": "String",
       "provider": "String",
       "date": "String",
@@ -41,7 +44,7 @@
       "memberId": "String"
     },
     "InsurancePolicy": {
-      "id": "int",
+      "id": "String",
       "name": "String",
       "provider": "String",
       "policyNumber": "String",
@@ -117,7 +120,7 @@
     ],
     "MedicalRecord": [
       {
-        "id": 1,
+        "id": "1",
         "title": "General physician prescription",
         "category": "Prescriptions",
         "memberId": "vikram",
@@ -127,7 +130,7 @@
         "notes": "Follow-up prescription. Review medicines with your doctor."
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Complete blood count",
         "category": "Lab reports",
         "memberId": "vikram",
@@ -137,7 +140,7 @@
         "notes": "Sample report. Results belong in the attached document."
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Dental consultation notes",
         "category": "Dental",
         "memberId": "pooja",
@@ -147,7 +150,7 @@
         "notes": "Routine dental consultation and follow-up notes."
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Influenza vaccination record",
         "category": "Vaccinations",
         "memberId": "aarav",
@@ -157,7 +160,7 @@
         "notes": "Sample vaccination entry. Confirm dates against original record."
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Knee X-ray report",
         "category": "Radiology & imaging",
         "memberId": "deepak",
@@ -167,7 +170,7 @@
         "notes": "Radiology report and consultation notes."
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Annual health checkup",
         "category": "Lab reports",
         "memberId": "pooja",
@@ -179,14 +182,14 @@
     ],
     "MedicineItem": [
       {
-        "id": 1,
+        "id": "1",
         "name": "Metformin 500 mg",
         "dose": "1 tablet · After lunch",
         "time": "14:00",
         "memberId": "vikram"
       },
       {
-        "id": 2,
+        "id": "2",
         "name": "Vitamin D supplement",
         "dose": "As prescribed · After breakfast",
         "time": "09:00",
@@ -195,7 +198,7 @@
     ],
     "AppointmentItem": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Annual health review",
         "provider": "Dr. Ananya Roy",
         "date": "2026-11-10",
@@ -205,7 +208,7 @@
     ],
     "InsurancePolicy": [
       {
-        "id": 1,
+        "id": "1",
         "name": "Family health policy",
         "provider": "Sample insurer",
         "policyNumber": "MV-DEMO-2026",

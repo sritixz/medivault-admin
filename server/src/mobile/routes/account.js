@@ -9,10 +9,9 @@ import { OtpCode } from '../../models/OtpCode.js';
 import { ActivityLog } from '../../models/ActivityLog.js';
 import { CaregiverGrant } from '../../models/CaregiverGrant.js';
 import { MedicalRecord } from '../../models/MedicalRecord.js';
-import { Medicine, DoseLog } from '../../models/Medicine.js';
+import { Medicine } from '../../models/Medicine.js';
 import { Appointment } from '../../models/Appointment.js';
 import { Vaccination } from '../../models/Vaccination.js';
-import { InsurancePolicy, InsuranceClaim } from '../../models/Insurance.js';
 import { EmergencyProfile } from '../../models/EmergencyProfile.js';
 import { Share } from '../../models/Share.js';
 import { Reminder } from '../../models/Reminder.js';
@@ -22,6 +21,7 @@ import { ah, parse, HttpError, badRequest, conflict, notFound, initialsOf, zDate
 import { saveUpload, sendFile, deleteFile } from '../../services/storage.js';
 import { deliverOtp } from '../../services/messaging.js';
 import { logActivity } from '../../services/activity.js';
+import { buildUserExport } from '../../services/export.js';
 import { recordAudit } from '../../utils/audit.js';
 import { upload, uploadErrors } from '../middleware.js';
 import { serializeUser, serializeMember } from '../serializers.js';
@@ -315,41 +315,7 @@ router.get(
   '/export',
   ah(async (req, res) => {
     const ownerId = req.user._id;
-    const [records, medicines, doseLogs, appointments, vaccinations, policies, claims, emergencies, shares, reminders, vitals, files] =
-      await Promise.all([
-        MedicalRecord.find({ userId: ownerId }).select('-ocr.text').lean(),
-        Medicine.find({ ownerId }).lean(),
-        DoseLog.find({ ownerId }).lean(),
-        Appointment.find({ ownerId }).lean(),
-        Vaccination.find({ ownerId }).lean(),
-        InsurancePolicy.find({ ownerId }).lean(),
-        InsuranceClaim.find({ ownerId }).lean(),
-        EmergencyProfile.find({ ownerId }).select('-publicAccess.token').lean(),
-        Share.find({ ownerId }).select('-tokenHash -pinHash').lean(),
-        Reminder.find({ ownerId }).lean(),
-        Vital.find({ ownerId }).lean(),
-        StoredFile.find({ ownerId }).select('originalName mimeType sizeBytes purpose recordId createdAt').lean(),
-      ]);
-    const u = req.user.toObject();
-    delete u.sessions;
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      format: 'medivault-export-v1',
-      note: 'Documents are listed in "files"; download each from the app (Record > Download). OCR text is excluded to keep the file small.',
-      account: u,
-      records,
-      medicines,
-      doseLogs,
-      appointments,
-      vaccinations,
-      insurancePolicies: policies,
-      insuranceClaims: claims,
-      emergencyProfiles: emergencies,
-      shares,
-      reminders,
-      vitals,
-      files,
-    };
+    const payload = await buildUserExport(req.user);
     await logActivity(req, { ownerId, action: 'DATA_EXPORTED', summary: 'Downloaded a copy of account data' });
     res.setHeader('Content-Disposition', `attachment; filename="medivault-export-${new Date().toISOString().slice(0, 10)}.json"`);
     res.setHeader('Cache-Control', 'no-store');

@@ -141,6 +141,10 @@
         <i data-lucide="life-buoy" class="w-4 h-4"></i>
         <span>Support</span>
       </button>
+      <button onclick="switchTab('orders')" id="nav-orders" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-[13px] font-medium transition text-[#65727B] dark:text-slate-400 hover:bg-[#F3F8FC] dark:hover:bg-[#202E3C] hover:text-[#122331] dark:hover:text-white">
+        <i data-lucide="pill" class="w-4 h-4"></i>
+        <span>Medicine Orders</span>
+      </button>
 
       <button onclick="switchTab('billing')" id="nav-billing" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-[13px] font-medium transition text-[#65727B] dark:text-slate-400 hover:bg-[#F3F8FC] dark:hover:bg-[#202E3C] hover:text-[#122331] dark:hover:text-white">
         <i data-lucide="credit-card" class="w-4 h-4"></i>
@@ -211,11 +215,11 @@
 
         <!-- Super Admin Chip & Auth Status -->
         <div class="flex items-center space-x-2.5 pl-1 sm:pl-2">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#DFF3E9] dark:bg-teal-900/50 text-[#1B654E] dark:text-teal-300 font-bold text-xs flex items-center justify-center border-2 border-white dark:border-[#243442] shadow-sm">
+          <div id="header-admin-initials" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#DFF3E9] dark:bg-teal-900/50 text-[#1B654E] dark:text-teal-300 font-bold text-xs flex items-center justify-center border-2 border-white dark:border-[#243442] shadow-sm">
             VS
           </div>
           <div class="hidden sm:block leading-tight">
-            <div class="text-xs font-bold text-[#122331] dark:text-white" id="header-admin-name">Vikram Sharma</div>
+            <div class="text-xs font-bold text-[#122331] dark:text-white" id="header-admin-name">Super Admin</div>
             <div class="text-[11px] text-[#65727B] dark:text-slate-400">Super Admin</div>
           </div>
           <button id="auth-status-btn" onclick="handleAuthButtonClick()" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FFF7E6] text-[#825122] hover:bg-[#FDEBC8] transition">
@@ -250,23 +254,23 @@
             <div class="w-full mt-5 pt-4 border-t border-[#F0F4F8] dark:border-[#243442] space-y-2.5 text-xs">
               <div class="flex justify-between">
                 <span class="text-[#65727B] dark:text-slate-400">Family Profiles</span>
-                <span class="font-bold text-[#122331] dark:text-white">38,520</span>
+                <span id="kpi-family-profiles" class="font-bold text-[#122331] dark:text-white">38,520</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-[#65727B] dark:text-slate-400">Record Categories</span>
-                <span class="font-bold text-[#122331] dark:text-white">13 Active</span>
+                <span id="kpi-categories" class="font-bold text-[#122331] dark:text-white">13 Active</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-[#65727B] dark:text-slate-400">OCR Accuracy</span>
-                <span class="font-bold text-[#1B654E] dark:text-emerald-400">98.6%</span>
+                <span id="kpi-ocr" class="font-bold text-[#1B654E] dark:text-emerald-400">98.6%</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-[#65727B] dark:text-slate-400">Open Tickets</span>
-                <span class="font-bold text-[#C86446] dark:text-amber-400">2 Open</span>
+                <span id="kpi-open-tickets" class="font-bold text-[#C86446] dark:text-amber-400">2 Open</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-[#65727B] dark:text-slate-400">Verified Care</span>
-                <span class="font-bold text-[#122331] dark:text-white">342 Clinics</span>
+                <span id="kpi-verified" class="font-bold text-[#122331] dark:text-white">342 Clinics</span>
               </div>
             </div>
           </div>
@@ -291,8 +295,8 @@
                   <span class="text-xs font-semibold text-[#122331] dark:text-slate-200">Total Users</span>
                 </div>
                 <div class="mt-4">
-                  <div class="text-2xl font-extrabold text-[#122331] dark:text-white">12,840</div>
-                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#FFF7E6] dark:bg-amber-950/60 text-[#825122] dark:text-amber-300 text-[11px] font-semibold">
+                  <div id="kpi-users" class="text-2xl font-extrabold text-[#122331] dark:text-white">12,840</div>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#FFF7E6] dark:bg-amber-950/60 text-[#825122] dark:text-amber-300 text-[11px] font-semibold" id="kpi-users-sub">
                     +8.4% growth
                   </span>
                 </div>
@@ -311,8 +315,8 @@
                   <span class="text-xs font-semibold text-[#122331] dark:text-slate-200">Health Records</span>
                 </div>
                 <div class="mt-4">
-                  <div class="text-2xl font-extrabold text-[#122331] dark:text-white">54,920</div>
-                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#FCE7F3] dark:bg-pink-950/60 text-[#9D174D] dark:text-pink-300 text-[11px] font-semibold">
+                  <div id="kpi-records" class="text-2xl font-extrabold text-[#122331] dark:text-white">54,920</div>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#FCE7F3] dark:bg-pink-950/60 text-[#9D174D] dark:text-pink-300 text-[11px] font-semibold" id="kpi-records-sub">
                     +14.2% month
                   </span>
                 </div>
@@ -331,8 +335,8 @@
                   <span class="text-xs font-semibold text-[#122331] dark:text-slate-200">Cloud Vault</span>
                 </div>
                 <div class="mt-4">
-                  <div class="text-2xl font-extrabold text-[#122331] dark:text-white">1.84 <span class="text-xs font-medium text-[#65727B]">TB</span></div>
-                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#DCEEFB] dark:bg-sky-950/60 text-[#0D5877] dark:text-sky-300 text-[11px] font-semibold">
+                  <div id="kpi-storage" class="text-2xl font-extrabold text-[#122331] dark:text-white">1.84 <span class="text-xs font-medium text-[#65727B]">TB</span></div>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#DCEEFB] dark:bg-sky-950/60 text-[#0D5877] dark:text-sky-300 text-[11px] font-semibold" id="kpi-storage-sub">
                     36.8% of 5 TB
                   </span>
                 </div>
@@ -351,8 +355,8 @@
                   <span class="text-xs font-semibold text-[#122331] dark:text-slate-200">Monthly MRR</span>
                 </div>
                 <div class="mt-4">
-                  <div class="text-2xl font-extrabold text-[#122331] dark:text-white">₹4.28L</div>
-                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#DFF3E9] dark:bg-emerald-950/60 text-[#1B654E] dark:text-emerald-300 text-[11px] font-semibold">
+                  <div id="kpi-mrr" class="text-2xl font-extrabold text-[#122331] dark:text-white">₹4.28L</div>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-md bg-[#DFF3E9] dark:bg-emerald-950/60 text-[#1B654E] dark:text-emerald-300 text-[11px] font-semibold" id="kpi-mrr-sub">
                     858 Family Plans
                   </span>
                 </div>
@@ -372,10 +376,10 @@
           <!-- Card 1: Recent Health Records -->
           <div class="bg-white dark:bg-[#18232E] card-gentle p-6 border border-[#E6EEF5] dark:border-[#243442]">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-sm font-bold text-[#C86446] dark:text-amber-300">Recent Health Records</h3>
+              <h3 class="text-sm font-bold text-[#C86446] dark:text-amber-300" data-list="dash-recent-records">Recent Health Records</h3>
               <button onclick="switchTab('records')" class="text-xs font-semibold text-[#65727B] hover:text-[#07576B] dark:text-slate-400">View All</button>
             </div>
-            <div class="space-y-3.5">
+            <div id="dash-recent-records" class="space-y-3.5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <div class="w-9 h-9 rounded-xl bg-[#DFF3E9] text-[#1B654E] flex items-center justify-center shrink-0">
@@ -444,7 +448,7 @@
               <h3 class="text-sm font-bold text-[#C86446] dark:text-amber-300">OCR & Support Queue</h3>
               <button onclick="switchTab('support')" class="text-xs font-semibold text-[#65727B] hover:text-[#07576B] dark:text-slate-400">View All</button>
             </div>
-            <div class="space-y-3.5">
+            <div id="dash-queue" class="space-y-3.5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <div class="w-9 h-9 rounded-xl bg-[#FFEBE5] text-[#963A2A] flex items-center justify-center shrink-0">
@@ -505,7 +509,7 @@
               <h3 class="text-sm font-bold text-[#C86446] dark:text-amber-300">Advisories & Activity</h3>
               <button onclick="switchTab('communications')" class="text-xs font-semibold text-[#65727B] hover:text-[#07576B] dark:text-slate-400">View All</button>
             </div>
-            <div class="space-y-3.5">
+            <div id="dash-activity" class="space-y-3.5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                   <div class="w-9 h-9 rounded-xl bg-[#DFF3E9] text-[#1B654E] flex items-center justify-center shrink-0">
@@ -605,7 +609,7 @@
             <div class="flex items-center justify-between mb-4">
               <h3 class="text-base font-bold text-[#C86446] dark:text-amber-300">Statistics</h3>
               <span class="px-3 py-1 rounded-lg border border-[#E4ECF2] dark:border-[#2B3D4E] text-xs font-medium text-[#65727B] dark:text-slate-300 bg-[#FAFCFE] dark:bg-[#111922]">
-                Nov 2026 · 2-Day Interval
+                <span id="chart-period">Nov 2026 · 2-Day Interval</span>
               </span>
             </div>
             <div class="h-52 relative">
@@ -1098,6 +1102,45 @@
       </div>
 
       <!-- ========================================================================= -->
+      <!-- TAB: MEDICINE ORDERS (placed from the mobile app) -->
+      <!-- ========================================================================= -->
+      <div id="tab-orders" class="tab-pane hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-[#122331] dark:text-white">Medicine Orders</h2>
+            <p class="text-xs text-[#65727B] dark:text-slate-400 mt-0.5">Orders families place from the app. Move each one along as the pharmacy partner fulfils it; the family gets a notification at every step.</p>
+          </div>
+          <select id="orders-status-filter" onchange="loadOrders()" class="bg-white dark:bg-[#18232E] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2 text-xs">
+            <option value="all">All orders</option>
+            <option value="requested">Requested</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="dispatched">Dispatched</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="bg-white dark:bg-[#18232E] card-gentle border border-[#E6EEF5] dark:border-[#243442] overflow-hidden">
+          <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs min-w-[760px]">
+            <thead class="bg-[#F6F9FC] dark:bg-[#141D26] text-[#65727B] border-b border-[#E6EEF5] dark:border-[#243442] text-[11px] font-semibold">
+              <tr>
+                <th class="py-3.5 px-5">Order</th>
+                <th class="py-3.5 px-5">Customer</th>
+                <th class="py-3.5 px-5">Medicines</th>
+                <th class="py-3.5 px-5">Delivery</th>
+                <th class="py-3.5 px-5">Status</th>
+                <th class="py-3.5 px-5 text-right">Next step</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body" class="divide-y divide-[#F0F4F8] dark:divide-[#243442]">
+              <tr><td colspan="6" class="py-6 px-5 text-center text-[#65727B]">Sign in to the API to see orders placed from the app.</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
       <!-- TAB 8: PLANS & BILLING -->
       <!-- ========================================================================= -->
       <div id="tab-billing" class="tab-pane hidden space-y-6">
@@ -1224,22 +1267,26 @@
       </button>
     </div>
     <div class="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
-      <div class="p-4 rounded-2xl bg-[#F6F9FC] dark:bg-[#111922] space-y-2">
+      <div id="drawer-summary" class="p-4 rounded-2xl bg-[#F6F9FC] dark:bg-[#111922] space-y-2">
         <div class="flex justify-between"><span class="text-[#65727B]">Plan</span><strong class="text-[#1B654E]">Family Care (₹499/mo)</strong></div>
         <div class="flex justify-between"><span class="text-[#65727B]">Storage</span><strong>1.2 GB / 50 GB</strong></div>
       </div>
       <div>
         <h4 class="font-bold text-[#C86446] mb-2.5">Linked Family Members</h4>
-        <div class="space-y-2">
+        <div id="drawer-family" class="space-y-2">
           <div class="p-3 rounded-xl bg-[#DFF3E9]/50 dark:bg-[#202E3C] flex justify-between"><span><strong>Vikram Sharma</strong> (Self, 40)</span><span>24 records</span></div>
           <div class="p-3 rounded-xl bg-[#FFEBE5]/50 dark:bg-[#202E3C] flex justify-between"><span><strong>Pooja Sharma</strong> (Wife, 37)</span><span>16 records</span></div>
           <div class="p-3 rounded-xl bg-[#DCEEFB]/50 dark:bg-[#202E3C] flex justify-between"><span><strong>Aarav Sharma</strong> (Son, 8)</span><span>8 records</span></div>
           <div class="p-3 rounded-xl bg-[#EEEBFB]/60 dark:bg-[#202E3C] flex justify-between"><span><strong>Deepak Sharma</strong> (Father, 68)</span><span>12 records</span></div>
         </div>
       </div>
+      <div>
+        <h4 class="font-bold text-[#07576B] dark:text-teal-300 mb-2.5">Signed-in Devices</h4>
+        <div id="drawer-sessions" class="space-y-2 text-[#65727B]">Sign in to the API to see devices.</div>
+      </div>
       <div class="grid grid-cols-2 gap-3 pt-4 border-t border-[#EEF4FA] dark:border-[#243442]">
-        <button onclick="showToast('DPDP Export queued')" class="py-2.5 rounded-xl bg-[#DCEEFB] text-[#0D5877] font-bold">Export Data</button>
-        <button onclick="showToast('Account status updated')" class="py-2.5 rounded-xl bg-[#FFEBE5] text-[#963A2A] font-bold">Suspend</button>
+        <button id="drawer-export-btn" onclick="exportUserData()" class="py-2.5 rounded-xl bg-[#DCEEFB] text-[#0D5877] font-bold">Export Data</button>
+        <button id="drawer-status-btn" onclick="toggleUserStatus()" class="py-2.5 rounded-xl bg-[#FFEBE5] text-[#963A2A] font-bold">Suspend</button>
       </div>
     </div>
   </div>
@@ -1253,10 +1300,12 @@
       </div>
       <p class="text-xs text-[#65727B] bg-[#FFF7E6] dark:bg-[#202E3C] p-3 rounded-xl">Patient records are private under Indian DPDP guidelines. Please log a reason before viewing.</p>
       <input type="text" id="break-glass-doc-title" readonly class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-      <select class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5 text-xs">
+      <select id="break-glass-reason" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5 text-xs">
         <option>Customer support request for document clarity</option>
         <option>OCR debugging with patient consent</option>
       </select>
+      <input type="password" id="break-glass-password" autocomplete="current-password" placeholder="Re-enter your admin password" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5 text-xs">
+      <div id="break-glass-result" class="hidden max-h-64 overflow-y-auto text-xs bg-[#F6F9FC] dark:bg-[#111922] rounded-xl p-3 space-y-2"></div>
       <div class="flex justify-end space-x-2 pt-2">
         <button onclick="closeModal('break-glass-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#65727B]">Cancel</button>
         <button onclick="confirmBreakGlass()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#07576B] text-white">Authorize View</button>
@@ -1319,10 +1368,19 @@
         <h3 class="text-sm font-bold text-[#07576B] dark:text-teal-300">Add Healthcare Provider</h3>
         <button onclick="closeModal('add-provider-modal')" class="text-[#65727B]"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <form onsubmit="event.preventDefault(); closeModal('add-provider-modal'); showToast('Provider added to directory');" class="space-y-3 text-xs">
-        <input type="text" required placeholder="Clinic / Hospital Name" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
-        <input type="text" required placeholder="Address" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
-        <input type="text" required placeholder="Phone Number" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
+      <form onsubmit="handleAddProvider(event)" class="space-y-3 text-xs">
+        <input type="text" name="name" required placeholder="Clinic / Hospital Name" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
+        <select name="category" required class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
+          <option>Diagnostic Centre</option>
+          <option>General Clinic</option>
+          <option>Dental Clinic</option>
+          <option>24/7 Emergency</option>
+          <option>Pharmacy</option>
+          <option>Hospital</option>
+        </select>
+        <input type="text" name="address" required placeholder="Address" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
+        <input type="text" name="phone" required placeholder="Phone Number" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
+        <input type="text" name="hours" placeholder="Hours (e.g. Open 9 AM - 8 PM)" class="w-full bg-[#F6F9FC] dark:bg-[#111922] border border-[#DFE8F0] dark:border-[#2B3D4E] rounded-xl px-3.5 py-2.5">
         <div class="flex justify-end space-x-2 pt-2">
           <button type="button" onclick="closeModal('add-provider-modal')" class="px-4 py-2 rounded-xl font-semibold text-[#65727B]">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-xl font-semibold bg-[#07576B] text-white">Save Provider</button>
@@ -1383,7 +1441,43 @@
       activeRecordId: null,
       activeTicketId: null,
       activeUserId: null,
+      activeUser: null,
+      orders: [],
     };
+
+    // Everything shown from the API is user-entered text: escape it before it goes into innerHTML.
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    // For values placed inside a single-quoted JS string in an onclick attribute.
+    function jsArg(value) {
+      return esc(String(value ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+    }
+    function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+    function initialsOf(name) {
+      return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
+    }
+    function fmtDate(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      return isNaN(d) ? String(value) : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    function fmtDateTime(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      return isNaN(d) ? String(value) : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    function downloadFile(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
     async function apiFetch(path, options = {}) {
       const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
@@ -1409,6 +1503,7 @@
           btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#DFF3E9] text-[#1B654E] hover:bg-[#CBEBD9] transition';
         }
         if (nameEl && adminName) nameEl.innerText = adminName;
+        if (adminName) setText('header-admin-initials', initialsOf(adminName));
       } else {
         if (btn) {
           btn.innerText = 'Connect API';
@@ -1454,7 +1549,7 @@
     async function hydrateAllFromAPI() {
       if (!authToken) return;
       try {
-        const [usersData, recordsData, ocrData, providersData, commsData, ticketsData, billingData, auditData] = await Promise.all([
+        const [usersData, recordsData, ocrData, providersData, commsData, ticketsData, billingData, auditData, statsData] = await Promise.all([
           apiFetch('/users'),
           apiFetch('/records'),
           apiFetch('/ocr'),
@@ -1463,6 +1558,7 @@
           apiFetch('/tickets'),
           apiFetch('/billing'),
           apiFetch('/audit'),
+          apiFetch('/dashboard/stats'),
         ]);
 
         liveState.users = usersData.users || [];
@@ -1482,86 +1578,285 @@
         renderTickets(liveState.tickets);
         renderBilling(billingData.transactions || []);
         renderAuditLogs(liveState.auditLogs);
+        renderDashboard(statsData, liveState);
+        await loadOrders();
         lucide.createIcons();
       } catch (err) {
         console.warn('API hydration skipped:', err.message);
+        showToast(`Could not load live data: ${err.message}`);
+      }
+    }
+
+    function renderDashboard(s, state) {
+      if (!s) return;
+      const n = (v) => Number(v || 0).toLocaleString('en-IN');
+      setText('kpi-users', n(s.totalUsers));
+      setText('kpi-users-sub', `${n(s.premiumSubscribers)} on Family Care`);
+      setText('kpi-records', n(s.totalRecords));
+      setText('kpi-records-sub', `${n(s.categories?.length)} categories in use`);
+      const gb = (s.totalStorageMb || 0) / 1024;
+      setText('kpi-storage', gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(s.totalStorageMb || 0)} MB`);
+      setText('kpi-storage-sub', 'Encrypted document storage');
+      setText('kpi-mrr', `₹${n(s.mrrInr)}`);
+      setText('kpi-mrr-sub', `${n(s.openOrders)} open medicine orders`);
+      setText('kpi-family-profiles', n(s.totalFamilyMembers));
+      setText('kpi-categories', n(s.categories?.length));
+      const ocrOk = s.ocr?.total ? (((s.ocr.total - s.ocr.failed) / s.ocr.total) * 100).toFixed(1) + '%' : '—';
+      setText('kpi-ocr', ocrOk);
+      setText('kpi-open-tickets', `${n(s.openTickets)} Open`);
+      setText('kpi-verified', `${n(state.providers.filter((p) => p.verified).length)} Providers`);
+
+      if (s.ingestion?.days?.length && ingestionChartInstance) {
+        ingestionChartInstance.data.labels = s.ingestion.days.map((d) =>
+          new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }));
+        ingestionChartInstance.data.datasets[0].data = s.ingestion.camera;
+        ingestionChartInstance.data.datasets[1].data = s.ingestion.pdf;
+        ingestionChartInstance.update();
+        setText('chart-period', `Last ${s.ingestion.days.length} days · daily uploads`);
+      }
+
+      const recentEl = document.getElementById('dash-recent-records');
+      if (recentEl) {
+        const recent = state.records.slice(0, 4);
+        recentEl.innerHTML = recent.length
+          ? recent.map((r) => `
+            <div class="flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-[#122331] dark:text-white truncate">${esc(r.title)}</div>
+                <div class="text-[11px] text-[#65727B] dark:text-slate-400">${esc(r.memberName)} · ${esc(r.category)}</div>
+              </div>
+              <span class="text-[11px] text-[#65727B] shrink-0 ml-2">${esc(fmtDate(r.createdAt || r.recordDate))}</span>
+            </div>`).join('')
+          : '<p class="text-xs text-[#65727B]">No records uploaded yet.</p>';
+      }
+
+      const queueEl = document.getElementById('dash-queue');
+      if (queueEl) {
+        const open = state.tickets.filter((t) => t.status !== 'Resolved').slice(0, 4);
+        queueEl.innerHTML = open.length
+          ? open.map((t) => `
+            <div class="flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-[#122331] dark:text-white truncate">${esc(t.subject)}</div>
+                <div class="text-[11px] text-[#65727B] dark:text-slate-400">#${esc(t.caseCode)} · ${esc(t.customerName)}</div>
+              </div>
+              <span class="text-[11px] font-semibold text-[#C86446] shrink-0 ml-2">${esc(t.priority)}</span>
+            </div>`).join('')
+          : '<p class="text-xs text-[#65727B]">No open support cases.</p>';
+      }
+
+      const actEl = document.getElementById('dash-activity');
+      if (actEl) {
+        const logs = s.recentActivity || [];
+        actEl.innerHTML = logs.length
+          ? logs.slice(0, 4).map((l) => `
+            <div class="flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-[#122331] dark:text-white truncate">${esc(l.action)}</div>
+                <div class="text-[11px] text-[#65727B] dark:text-slate-400 truncate">${esc(l.targetEntity)}</div>
+              </div>
+              <span class="text-[11px] text-[#65727B] shrink-0 ml-2">${esc(fmtDateTime(l.createdAt))}</span>
+            </div>`).join('')
+          : '<p class="text-xs text-[#65727B]">No admin activity yet.</p>';
+      }
+    }
+
+    // ---- Medicine orders ----
+    const ORDER_NEXT = {
+      requested: ['confirmed', 'cancelled'],
+      confirmed: ['dispatched', 'cancelled'],
+      dispatched: ['delivered', 'cancelled'],
+      delivered: [],
+      cancelled: [],
+    };
+    const ORDER_BADGE = {
+      requested: 'bg-[#FFF7E6] text-[#825122]',
+      confirmed: 'bg-[#DCEEFB] text-[#0D5877]',
+      dispatched: 'bg-[#EEEBFB] text-[#4B3A96]',
+      delivered: 'bg-[#DFF3E9] text-[#1B654E]',
+      cancelled: 'bg-[#FFEBE5] text-[#963A2A]',
+    };
+
+    async function loadOrders() {
+      if (!authToken) return;
+      const status = document.getElementById('orders-status-filter')?.value || 'all';
+      try {
+        const data = await apiFetch(`/orders?status=${encodeURIComponent(status)}`);
+        liveState.orders = data.orders || [];
+        renderOrders(liveState.orders);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById('orders-table-body');
+      if (!tbody) return;
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-5 text-center text-[#65727B]">No orders in this view.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map((o) => {
+        const items = (o.items || []).map((i) => `${esc(i.name)}${i.quantity ? ' × ' + esc(i.quantity) : ''}`).join('<br>');
+        const actions = (ORDER_NEXT[o.status] || []).map((next) => `
+          <button onclick="updateOrderStatus('${jsArg(o._id)}', '${next}')" class="px-3 py-1.5 rounded-xl ${next === 'cancelled' ? 'bg-[#FFEBE5] text-[#963A2A]' : 'bg-[#07576B] text-white'} font-semibold capitalize">${next === 'cancelled' ? 'Cancel' : 'Mark ' + next}</button>`).join(' ');
+        return `
+          <tr>
+            <td class="py-4 px-5"><strong class="text-[#07576B] dark:text-teal-300">${esc(o.orderCode)}</strong><br><span class="text-[11px] text-[#65727B]">${esc(fmtDateTime(o.createdAt))}</span></td>
+            <td class="py-4 px-5"><strong>${esc(o.customerName)}</strong><br><span class="text-[11px] text-[#65727B]">${esc(o.userCode)} · for ${esc(o.memberName)}</span></td>
+            <td class="py-4 px-5">${items || '<span class="text-[#65727B]">—</span>'}</td>
+            <td class="py-4 px-5 text-[#65727B]">${esc(o.deliveryAddress)}<br><span class="text-[11px]">${esc(o.contactPhone)} · ${esc(String(o.paymentMode || '').toUpperCase())}</span></td>
+            <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full ${ORDER_BADGE[o.status] || ''} text-[11px] font-semibold capitalize">${esc(o.status)}</span></td>
+            <td class="py-4 px-5 text-right space-x-1 whitespace-nowrap">${actions || '<span class="text-[#65727B]">Closed</span>'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function updateOrderStatus(id, status) {
+      if (status === 'cancelled' && !confirm('Cancel this order? The family will be notified.')) return;
+      const note = status === 'cancelled' ? (prompt('Reason for cancelling (sent to the family):') || '') : '';
+      try {
+        await apiFetch(`/orders/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: JSON.stringify({ status, note }) });
+        showToast(`Order marked ${status}`);
+        await loadOrders();
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
     function renderUsers(users) {
       const tbody = document.getElementById('users-table-body');
-      if (!tbody || !users.length) return;
-      tbody.innerHTML = users.map(u => `
+      if (!tbody) return;
+      if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 px-5 text-center text-[#65727B]">No accounts match.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = users.map(u => {
+        const members = (u.familyMembers || []).filter(m => !m.archived);
+        const records = u.recordTotal ?? members.reduce((s, m) => s + (m.recordCount || 0), 0);
+        const contact = [u.email, u.phone].filter(Boolean).map(esc).join('<br><span class="text-[11px]">') + (u.email && u.phone ? '</span>' : '');
+        return `
         <tr class="hover:bg-[#F8FBFE] dark:hover:bg-[#1E2B38] transition">
           <td class="py-4 px-5">
             <div class="flex items-center space-x-3">
-              <div class="w-9 h-9 rounded-full bg-[#DFF3E9] text-[#1B654E] font-bold flex items-center justify-center">${u.initials}</div>
+              <div class="w-9 h-9 rounded-full bg-[#DFF3E9] text-[#1B654E] font-bold flex items-center justify-center">${esc(u.initials || initialsOf(u.name))}</div>
               <div>
-                <div class="font-bold text-[#122331] dark:text-white">${u.name}</div>
-                <div class="text-[11px] text-[#65727B] dark:text-slate-400">${u.userCode}</div>
+                <div class="font-bold text-[#122331] dark:text-white">${esc(u.name)}</div>
+                <div class="text-[11px] text-[#65727B] dark:text-slate-400">${esc(u.userCode)}</div>
               </div>
             </div>
           </td>
-          <td class="py-4 px-5 text-[#65727B] dark:text-slate-300">${u.email}<br><span class="text-[11px]">${u.phone}</span></td>
-          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-[#DCEEFB] text-[#0D5877] font-semibold text-[11px]">${(u.familyMembers || []).length} Members</span></td>
-          <td class="py-4 px-5 font-semibold">${(u.familyMembers || []).reduce((s, m) => s + (m.recordCount || 0), 0)} records</td>
+          <td class="py-4 px-5 text-[#65727B] dark:text-slate-300">${contact || '—'}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-[#DCEEFB] text-[#0D5877] font-semibold text-[11px]">${members.length} Members</span></td>
+          <td class="py-4 px-5 font-semibold">${esc(records)} records</td>
           <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-[#DFF3E9] text-[#1B654E] font-semibold text-[11px]">${u.plan === 'family_premium' ? 'Family Care (₹499)' : 'Free Locker'}</span></td>
-          <td class="py-4 px-5"><span class="${u.status === 'active' ? 'text-[#1B654E] dark:text-emerald-400' : 'text-[#963A2A]'} font-semibold capitalize">${u.status}</span></td>
-          <td class="py-4 px-5 text-right"><button onclick="openUserDrawer('${u._id}')" class="px-3 py-1.5 rounded-xl bg-[#07576B] text-white font-semibold hover:bg-[#054353] transition">Inspect</button></td>
-        </tr>
-      `).join('');
+          <td class="py-4 px-5"><span class="${u.status === 'active' ? 'text-[#1B654E] dark:text-emerald-400' : 'text-[#963A2A]'} font-semibold capitalize">${esc(String(u.status || '').replace('_', ' '))}</span></td>
+          <td class="py-4 px-5 text-right"><button onclick="openUserDrawer('${jsArg(u._id)}')" class="px-3 py-1.5 rounded-xl bg-[#07576B] text-white font-semibold hover:bg-[#054353] transition">Inspect</button></td>
+        </tr>`;
+      }).join('');
     }
 
     function renderRecords(records) {
       const tbody = document.getElementById('records-table-body');
-      if (!tbody || !records.length) return;
+      if (!tbody) return;
+      if (!records.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-5 text-center text-[#65727B]">No records match.</td></tr>';
+        return;
+      }
       tbody.innerHTML = records.map(r => `
-        <tr class="hover:bg-[#F8FBFE] dark:hover:bg-[#1E2B38]" data-category="${r.category}">
-          <td class="py-4 px-5 font-bold text-[#122331] dark:text-white">${r.title}</td>
-          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#DFF3E9] text-[#1B654E]">${r.category}</span></td>
-          <td class="py-4 px-5">${r.memberName} (${r.memberRelation})</td>
-          <td class="py-4 px-5 text-[#65727B]">${r.provider}</td>
-          <td class="py-4 px-5 text-[#65727B]">${r.recordDate}</td>
-          <td class="py-4 px-5 text-right"><button onclick="openBreakGlassModal('${r._id}', '${r.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#F3F8FC] dark:bg-[#202E3C] text-[#07576B] dark:text-teal-300 font-semibold">Inspect</button></td>
+        <tr class="hover:bg-[#F8FBFE] dark:hover:bg-[#1E2B38]" data-category="${esc(r.category)}">
+          <td class="py-4 px-5 font-bold text-[#122331] dark:text-white">${esc(r.title)}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#DFF3E9] text-[#1B654E]">${esc(r.category)}</span></td>
+          <td class="py-4 px-5">${esc(r.memberName)}${r.memberRelation ? ` (${esc(r.memberRelation)})` : ''}</td>
+          <td class="py-4 px-5 text-[#65727B]">${esc(r.provider)}</td>
+          <td class="py-4 px-5 text-[#65727B]">${esc(fmtDate(r.recordDate))}</td>
+          <td class="py-4 px-5 text-right"><button onclick="openBreakGlassModal('${jsArg(r._id)}', '${jsArg(r.title)}')" class="px-3 py-1.5 rounded-xl bg-[#F3F8FC] dark:bg-[#202E3C] text-[#07576B] dark:text-teal-300 font-semibold">Inspect</button></td>
         </tr>
       `).join('');
     }
 
     function renderOCRJobs(jobs) {
       const tbody = document.getElementById('ocr-table-body');
-      if (!tbody || !jobs.length) return;
+      if (!tbody) return;
+      if (!jobs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-5 text-center text-[#65727B]">No OCR jobs yet.</td></tr>';
+        return;
+      }
+      const failed = (j) => j.stage === 'Password Locked' || j.stage === 'Failed';
       tbody.innerHTML = jobs.map(j => `
-        <tr class="${j.stage === 'Password Locked' ? 'bg-[#FFF9F7] dark:bg-rose-950/10' : ''}">
-          <td class="py-4 px-5 font-semibold ${j.stage === 'Password Locked' ? 'text-[#963A2A]' : 'text-[#07576B] dark:text-teal-300'}">#${j.jobCode}</td>
-          <td class="py-4 px-5"><strong>${j.userName}</strong><br><span class="text-[11px] text-[#65727B]">${j.fileName}</span></td>
-          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-[#DFF3E9] text-[#1B654E] font-semibold text-[11px]">${j.detectedCategory}</span></td>
-          <td class="py-4 px-5 font-bold">${j.confidence}%</td>
-          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full ${j.stage === 'Completed' ? 'bg-[#DFF3E9] text-[#1B654E]' : 'bg-[#FFEBE5] text-[#963A2A]'} text-[11px] font-semibold">${j.stage}</span></td>
-          <td class="py-4 px-5 text-right">${j.stage === 'Password Locked' || j.stage === 'Failed' ? `<button onclick="retryOCRJob('${j._id}')" class="px-3 py-1.5 rounded-xl bg-[#FFEBE5] text-[#963A2A] font-semibold">Retry OCR</button>` : '<span class="text-[#65727B]">Done</span>'}</td>
+        <tr class="${failed(j) ? 'bg-[#FFF9F7] dark:bg-rose-950/10' : ''}">
+          <td class="py-4 px-5 font-semibold ${failed(j) ? 'text-[#963A2A]' : 'text-[#07576B] dark:text-teal-300'}">#${esc(j.jobCode)}</td>
+          <td class="py-4 px-5"><strong>${esc(j.userName)}</strong><br><span class="text-[11px] text-[#65727B]">${esc(j.fileName)}</span>${j.errorReason ? `<br><span class="text-[11px] text-[#963A2A]">${esc(j.errorReason)}</span>` : ''}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-[#DFF3E9] text-[#1B654E] font-semibold text-[11px]">${esc(j.detectedCategory || '—')}</span></td>
+          <td class="py-4 px-5 font-bold">${j.confidence != null ? esc(j.confidence) + '%' : '—'}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full ${j.stage === 'Completed' ? 'bg-[#DFF3E9] text-[#1B654E]' : failed(j) ? 'bg-[#FFEBE5] text-[#963A2A]' : 'bg-[#FFF7E6] text-[#825122]'} text-[11px] font-semibold">${esc(j.stage)}</span></td>
+          <td class="py-4 px-5 text-right">${failed(j) ? `<button onclick="retryOCRJob('${jsArg(j._id)}')" class="px-3 py-1.5 rounded-xl bg-[#FFEBE5] text-[#963A2A] font-semibold">Retry OCR</button>` : `<span class="text-[#65727B]">${j.stage === 'Completed' ? 'Done' : 'Running'}</span>`}</td>
         </tr>
       `).join('');
     }
 
     function renderProviders(providers) {
       const grid = document.getElementById('providers-grid');
-      if (!grid || !providers.length) return;
-      grid.innerHTML = providers.slice(0, 4).map(p => `
+      if (!grid) return;
+      if (!providers.length) {
+        grid.innerHTML = '<p class="text-xs text-[#65727B]">No providers in the directory yet.</p>';
+        return;
+      }
+      grid.innerHTML = providers.map(p => `
         <div class="bg-[#DCEEFB]/60 dark:bg-[#18232E] card-gentle p-5 border border-[#C8E2F6] dark:border-[#243442] flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
-              <span class="px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-sky-950/60 text-[#0D5877] dark:text-sky-300 text-[10px] font-bold">${p.category}</span>
-              <span class="text-[11px] font-semibold text-[#1B654E]">${p.verified ? 'Verified' : 'Pending'}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-sky-950/60 text-[#0D5877] dark:text-sky-300 text-[10px] font-bold">${esc(p.category)}</span>
+              <span class="text-[11px] font-semibold ${p.verified ? 'text-[#1B654E]' : 'text-[#825122]'}">${p.verified ? 'Verified' : 'Pending'}</span>
             </div>
-            <h4 class="text-sm font-bold text-[#122331] dark:text-white mt-3">${p.name}</h4>
-            <p class="text-xs text-[#65727B] dark:text-slate-400 mt-1">${p.address}</p>
-            <p class="text-xs text-[#122331] dark:text-slate-300 mt-3 font-medium">${p.phone}</p>
+            <h4 class="text-sm font-bold text-[#122331] dark:text-white mt-3">${esc(p.name)}</h4>
+            <p class="text-xs text-[#65727B] dark:text-slate-400 mt-1">${esc(p.address)}</p>
+            <p class="text-xs text-[#122331] dark:text-slate-300 mt-3 font-medium">${esc(p.phone)}</p>
+            ${p.reportedUpdate?.hasReport ? `
+            <div class="mt-3 p-2.5 rounded-xl bg-[#FFF7E6] dark:bg-amber-950/30 text-[11px] text-[#825122] dark:text-amber-300 space-y-1.5">
+              <div><strong>User report:</strong> ${esc(p.reportedUpdate.message || 'Details look wrong')}${p.reportedUpdate.suggestedPhone ? ` · suggested phone ${esc(p.reportedUpdate.suggestedPhone)}` : ''}</div>
+              <div class="flex gap-2">
+                <button onclick="resolveProviderReport('${jsArg(p._id)}', true)" class="px-2.5 py-1 rounded-lg bg-[#07576B] text-white font-semibold">Accept</button>
+                <button onclick="resolveProviderReport('${jsArg(p._id)}', false)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#202E3C] font-semibold">Dismiss</button>
+              </div>
+            </div>` : ''}
           </div>
           <div class="mt-4 pt-3 border-t border-black/5 dark:border-white/10 flex justify-between text-xs">
-            <span class="text-[#65727B]">${p.hours}</span>
-            <button onclick="toggleProviderVerify('${p._id}')" class="font-bold text-[#07576B] dark:text-teal-300">${p.verified ? 'Unverify' : 'Verify'}</button>
+            <span class="text-[#65727B]">${esc(p.hours)}</span>
+            <button onclick="toggleProviderVerify('${jsArg(p._id)}')" class="font-bold text-[#07576B] dark:text-teal-300">${p.verified ? 'Unverify' : 'Verify'}</button>
           </div>
         </div>
       `).join('');
+    }
+
+    async function handleAddProvider(e) {
+      e.preventDefault();
+      if (!authToken) {
+        showToast('Sign in to the API to add a provider');
+        return;
+      }
+      const f = new FormData(e.target);
+      const body = { name: f.get('name'), category: f.get('category'), address: f.get('address'), phone: f.get('phone') };
+      if (String(f.get('hours') || '').trim()) body.hours = f.get('hours');
+      try {
+        await apiFetch('/providers', { method: 'POST', body: JSON.stringify(body) });
+        closeModal('add-provider-modal');
+        e.target.reset();
+        showToast('Provider added to directory');
+        await hydrateAllFromAPI();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function resolveProviderReport(id, accept) {
+      try {
+        await apiFetch(`/providers/${encodeURIComponent(id)}/resolve-report`, { method: 'POST', body: JSON.stringify({ accept }) });
+        showToast(accept ? 'Report accepted, provider updated' : 'Report dismissed');
+        await hydrateAllFromAPI();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     function renderCommunications(advisories, offers) {
@@ -1570,10 +1865,10 @@
         advEl.innerHTML = `<h3 class="text-sm font-bold text-[#1B654E] dark:text-emerald-300">Public Health Advisories</h3>` + advisories.map(a => `
           <div class="p-4 rounded-2xl bg-[#DFF3E9]/60 dark:bg-emerald-950/30 space-y-1.5">
             <div class="flex justify-between text-xs font-bold text-[#122331] dark:text-white">
-              <span>${a.title}</span><span class="text-[#1B654E]">${a.status}</span>
+              <span>${esc(a.title)}</span><span class="text-[#1B654E]">${esc(a.status)}</span>
             </div>
-            <p class="text-xs text-[#65727B] dark:text-slate-300">${a.body}</p>
-            <div class="text-[11px] text-[#65727B] pt-1">${a.audience} · Expires ${a.expiresAt}</div>
+            <p class="text-xs text-[#65727B] dark:text-slate-300">${esc(a.body)}</p>
+            <div class="text-[11px] text-[#65727B] pt-1">${esc(a.audience)} · Expires ${esc(fmtDate(a.expiresAt))}</div>
           </div>
         `).join('');
       }
@@ -1582,10 +1877,10 @@
         offEl.innerHTML = `<h3 class="text-sm font-bold text-[#0D5877] dark:text-sky-300">Commercial Partner Offers</h3>` + offers.map(o => `
           <div class="p-4 rounded-2xl bg-[#DCEEFB]/60 dark:bg-sky-950/30 space-y-1.5">
             <div class="flex justify-between text-xs font-bold text-[#122331] dark:text-white">
-              <span>${o.title}</span><span class="text-[#0D5877]">${o.partnerName}</span>
+              <span>${esc(o.title)}</span><span class="text-[#0D5877]">${esc(o.partnerName)}</span>
             </div>
-            <p class="text-xs text-[#65727B] dark:text-slate-300">${o.body}</p>
-            <div class="text-[11px] text-[#65727B] pt-1">Code: ${o.promoCode} · ${o.redemptions} Redemptions</div>
+            <p class="text-xs text-[#65727B] dark:text-slate-300">${esc(o.body)}</p>
+            <div class="text-[11px] text-[#65727B] pt-1">Code: ${esc(o.promoCode)} · ${esc(o.redemptions || 0)} Redemptions</div>
           </div>
         `).join('');
       }
@@ -1593,44 +1888,72 @@
 
     function renderTickets(tickets) {
       const tbody = document.getElementById('support-table-body');
-      if (!tbody || !tickets.length) return;
+      if (!tbody) return;
+      if (!tickets.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-5 text-center text-[#65727B]">No support cases.</td></tr>';
+        return;
+      }
       tbody.innerHTML = tickets.map(t => `
         <tr>
-          <td class="py-4 px-5 font-bold text-[#07576B]">#${t.caseCode}</td>
-          <td class="py-4 px-5 font-semibold">${t.customerName}</td>
-          <td class="py-4 px-5">${t.subject}</td>
-          <td class="py-4 px-5 font-semibold">${t.priority}</td>
-          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full ${t.status === 'Resolved' ? 'bg-[#DFF3E9] text-[#1B654E]' : 'bg-[#FFF7E6] text-[#825122]'} text-[11px] font-semibold">${t.status}</span></td>
-          <td class="py-4 px-5 text-right"><button onclick="openSupportModal('${t._id}', '${t.customerName.replace(/'/g, "\\'")}', '${t.subject.replace(/'/g, "\\'")}', '${t.caseCode}')" class="px-3 py-1.5 rounded-xl bg-[#07576B] text-white font-semibold">Handle</button></td>
+          <td class="py-4 px-5 font-bold text-[#07576B]">#${esc(t.caseCode)}</td>
+          <td class="py-4 px-5 font-semibold">${esc(t.customerName)}</td>
+          <td class="py-4 px-5">${esc(t.subject)}</td>
+          <td class="py-4 px-5 font-semibold">${esc(t.priority)}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full ${t.status === 'Resolved' ? 'bg-[#DFF3E9] text-[#1B654E]' : 'bg-[#FFF7E6] text-[#825122]'} text-[11px] font-semibold">${esc(t.status)}</span></td>
+          <td class="py-4 px-5 text-right">${t.status === 'Resolved' ? '<span class="text-[#65727B]">Closed</span>' : `<button onclick="openSupportModal('${jsArg(t._id)}', '${jsArg(t.customerName)}', '${jsArg(t.subject)}', '${jsArg(t.caseCode)}')" class="px-3 py-1.5 rounded-xl bg-[#07576B] text-white font-semibold">Handle</button>`}</td>
         </tr>
       `).join('');
     }
 
     function renderBilling(transactions) {
       const tbody = document.getElementById('billing-transactions-body');
-      if (!tbody || !transactions.length) return;
+      if (!tbody) return;
+      if (!transactions.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 px-5 text-center text-[#65727B]">No payments yet.</td></tr>';
+        return;
+      }
       tbody.innerHTML = transactions.map(tx => `
         <tr>
-          <td class="py-4 px-5 font-semibold text-[#07576B]">${tx.transactionId}</td>
-          <td class="py-4 px-5 font-semibold">${tx.customerName} (${tx.memberCount} members)</td>
-          <td class="py-4 px-5 font-bold">₹${tx.amountInr.toLocaleString('en-IN')}</td>
-          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full bg-[#DFF3E9] text-[#1B654E] text-[11px] font-semibold">${tx.status}</span></td>
-          <td class="py-4 px-5 text-[#65727B]">${tx.dateLabel}</td>
-          <td class="py-4 px-5 text-right"><button onclick="showToast('Downloading GST Invoice')" class="text-[#07576B] font-semibold hover:underline">Download PDF</button></td>
+          <td class="py-4 px-5 font-semibold text-[#07576B]">${esc(tx.transactionId)}</td>
+          <td class="py-4 px-5 font-semibold">${esc(tx.customerName)}${tx.memberCount ? ` (${esc(tx.memberCount)} members)` : ''}</td>
+          <td class="py-4 px-5 font-bold">₹${Number(tx.amountInr || 0).toLocaleString('en-IN')}</td>
+          <td class="py-4 px-5"><span class="px-2.5 py-1 rounded-full ${tx.status === 'Success' ? 'bg-[#DFF3E9] text-[#1B654E]' : 'bg-[#FFEBE5] text-[#963A2A]'} text-[11px] font-semibold">${esc(tx.status)}</span></td>
+          <td class="py-4 px-5 text-[#65727B]">${esc(tx.dateLabel || fmtDate(tx.createdAt))}</td>
+          <td class="py-4 px-5 text-right"><button onclick="downloadReceipt('${jsArg(tx._id)}')" class="text-[#07576B] font-semibold hover:underline">Receipt</button></td>
         </tr>
       `).join('');
+      liveState.transactions = transactions;
+    }
+
+    function downloadReceipt(id) {
+      const tx = (liveState.transactions || []).find(t => t._id === id);
+      if (!tx) return;
+      const lines = [
+        'MediVault payment receipt',
+        `Transaction: ${tx.transactionId}`,
+        `Customer: ${tx.customerName}`,
+        `Amount: INR ${tx.amountInr}`,
+        `Status: ${tx.status}`,
+        `Date: ${tx.dateLabel || fmtDate(tx.createdAt)}`,
+      ];
+      downloadFile(`receipt-${tx.transactionId}.txt`, lines.join('\n'), 'text/plain');
     }
 
     function renderAuditLogs(logs) {
       const tbody = document.getElementById('audit-table-body');
-      if (!tbody || !logs.length) return;
+      if (!tbody) return;
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 px-5 text-center text-[#65727B]">No audit entries yet.</td></tr>';
+        return;
+      }
+      const tone = (r) => /DENIED|FAILED/i.test(r) ? 'bg-[#FFEBE5] text-[#963A2A]' : 'bg-[#DFF3E9] text-[#1B654E]';
       tbody.innerHTML = logs.map(l => `
         <tr>
-          <td class="py-3.5 px-5 text-[#65727B]">${new Date(l.createdAt).toLocaleString()}</td>
-          <td class="py-3.5 px-5 font-semibold">${l.operator}</td>
-          <td class="py-3.5 px-5">${l.action}</td>
-          <td class="py-3.5 px-5">${l.targetEntity}</td>
-          <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full bg-[#DFF3E9] text-[#1B654E] text-[11px] font-semibold">${l.result}</span></td>
+          <td class="py-3.5 px-5 text-[#65727B]">${esc(new Date(l.createdAt).toLocaleString('en-IN'))}</td>
+          <td class="py-3.5 px-5 font-semibold">${esc(l.operator)}</td>
+          <td class="py-3.5 px-5">${esc(l.action)}${l.details ? `<br><span class="text-[11px] text-[#65727B]">${esc(l.details)}</span>` : ''}</td>
+          <td class="py-3.5 px-5">${esc(l.targetEntity)}</td>
+          <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full ${tone(l.result)} text-[11px] font-semibold">${esc(l.result)}</span></td>
         </tr>
       `).join('');
     }
@@ -1685,46 +2008,158 @@
     function openBreakGlassModal(id, title) {
       liveState.activeRecordId = id;
       document.getElementById('break-glass-doc-title').value = `${title}`;
+      const pw = document.getElementById('break-glass-password');
+      if (pw) pw.value = '';
+      const out = document.getElementById('break-glass-result');
+      if (out) { out.classList.add('hidden'); out.innerHTML = ''; }
       openModal('break-glass-modal');
     }
     async function confirmBreakGlass() {
-      const reasonEl = document.querySelector('#break-glass-modal select');
-      const reason = reasonEl ? reasonEl.value : 'Customer support request';
-      if (authToken && liveState.activeRecordId) {
-        try {
-          await apiFetch(`/records/${liveState.activeRecordId}/break-glass`, {
-            method: 'POST',
-            body: JSON.stringify({ reason, totpCode: '123456' }),
-          });
-          await hydrateAllFromAPI();
-        } catch (err) {
-          showToast(err.message);
-        }
+      const reason = document.getElementById('break-glass-reason')?.value || 'Customer support request';
+      const password = document.getElementById('break-glass-password')?.value || '';
+      if (!authToken || !liveState.activeRecordId) {
+        showToast('Sign in to the API to open a record');
+        return;
       }
-      closeModal('break-glass-modal');
-      showToast('Break-Glass access authorized & logged');
+      if (!password) {
+        showToast('Re-enter your admin password to continue');
+        return;
+      }
+      try {
+        const data = await apiFetch(`/records/${encodeURIComponent(liveState.activeRecordId)}/break-glass`, {
+          method: 'POST',
+          body: JSON.stringify({ reason, password }),
+        });
+        document.getElementById('break-glass-password').value = '';
+        showBreakGlassRecord(data.record || {});
+        showToast('Access granted and written to the audit log');
+        apiFetch('/audit').then(d => { liveState.auditLogs = d.logs || []; renderAuditLogs(liveState.auditLogs); }).catch(() => {});
+      } catch (err) {
+        showToast(err.message);
+        apiFetch('/audit').then(d => { liveState.auditLogs = d.logs || []; renderAuditLogs(liveState.auditLogs); }).catch(() => {});
+      }
+    }
+    function showBreakGlassRecord(r) {
+      const out = document.getElementById('break-glass-result');
+      if (!out) return;
+      const extracted = r.ocr?.extracted && Object.keys(r.ocr.extracted).length
+        ? `<pre class="whitespace-pre-wrap text-[11px]">${esc(JSON.stringify(r.ocr.extracted, null, 2))}</pre>` : '';
+      const labs = (r.labResults || []).map(l => `<div>${esc(l.name || l.test)}: <strong>${esc(l.value)}</strong> ${esc(l.unit)}</div>`).join('');
+      out.innerHTML = `
+        <div><strong>${esc(r.title)}</strong> · ${esc(r.category)}</div>
+        <div class="text-[#65727B]">${esc(r.memberName)} · ${esc(r.provider)} · ${esc(fmtDate(r.recordDate))} · ${esc((r.pages || []).length)} page(s)</div>
+        ${r.notes ? `<div>Notes: ${esc(r.notes)}</div>` : ''}
+        ${labs ? `<div class="pt-1"><strong>Lab results</strong>${labs}</div>` : ''}
+        ${extracted ? `<div class="pt-1"><strong>Extracted fields</strong>${extracted}</div>` : ''}
+        <div class="pt-1"><strong>Document text</strong><pre class="whitespace-pre-wrap text-[11px]">${esc(r.ocr?.text || 'No text was read from this document.')}</pre></div>`;
+      out.classList.remove('hidden');
     }
 
-    function openUserDrawer(keyOrId) {
-      const liveUser = liveState.users.find(u => u._id === keyOrId);
-      if (liveUser) {
-        liveState.activeUserId = liveUser._id;
-        document.getElementById('drawer-name').innerText = liveUser.name;
-        document.getElementById('drawer-id').innerText = `${liveUser.userCode} · ${liveUser.status}`;
-        document.getElementById('drawer-avatar').innerText = liveUser.initials;
-      } else {
-        const profiles = {
-          vikram: { name: 'Vikram Sharma', id: 'USR-9021 · Self', initials: 'VS' },
-          pooja: { name: 'Pooja Sharma', id: 'USR-9022 · Wife', initials: 'PS' },
-          aarav: { name: 'Aarav Sharma', id: 'USR-9023 · Son', initials: 'AS' },
-          deepak: { name: 'Deepak Sharma', id: 'USR-9024 · Father', initials: 'DS' },
-        };
-        const p = profiles[keyOrId] || profiles.vikram;
-        document.getElementById('drawer-name').innerText = p.name;
-        document.getElementById('drawer-id').innerText = p.id;
-        document.getElementById('drawer-avatar').innerText = p.initials;
+    async function openUserDrawer(id) {
+      const user = liveState.users.find(u => u._id === id);
+      if (!user || !authToken) {
+        showToast('Sign in to the API to inspect an account');
+        return;
       }
+      liveState.activeUserId = user._id;
+      liveState.activeUser = user;
+      setText('drawer-name', user.name);
+      setText('drawer-id', `${user.userCode} · ${String(user.status).replace('_', ' ')}`);
+      setText('drawer-avatar', user.initials || initialsOf(user.name));
+      document.getElementById('drawer-family').innerHTML = '<p class="text-[#65727B]">Loading…</p>';
+      document.getElementById('drawer-sessions').innerHTML = '';
       document.getElementById('user-drawer').classList.remove('translate-x-full');
+      try {
+        const data = await apiFetch(`/users/${encodeURIComponent(id)}`);
+        if (liveState.activeUserId !== id) return;
+        renderUserDrawer(data);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    function renderUserDrawer({ user, appSessions = [], stats = {} }) {
+      liveState.activeUser = user;
+      setText('drawer-id', `${user.userCode} · ${String(user.status).replace('_', ' ')}`);
+      const quotaMb = user.storageQuotaMb || 1024;
+      const used = user.storageUsedMb || 0;
+      const fmtMb = (mb) => mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+      document.getElementById('drawer-summary').innerHTML = `
+        <div class="flex justify-between"><span class="text-[#65727B]">Plan</span><strong class="text-[#1B654E]">${user.plan === 'family_premium' ? 'Family Care (₹499/mo)' : 'Free Locker'}</strong></div>
+        <div class="flex justify-between"><span class="text-[#65727B]">Contact</span><strong>${esc(user.email || user.phone || '—')}</strong></div>
+        <div class="flex justify-between"><span class="text-[#65727B]">Storage</span><strong>${fmtMb(used)} / ${fmtMb(quotaMb)}</strong></div>
+        <div class="flex justify-between"><span class="text-[#65727B]">Records · Orders</span><strong>${esc(stats.records || 0)} · ${esc(stats.medicineOrders || 0)}</strong></div>
+        <div class="flex justify-between"><span class="text-[#65727B]">Joined</span><strong>${esc(fmtDate(user.createdAt))}</strong></div>
+        ${user.suspensionReason ? `<div class="text-[#963A2A]">Suspended: ${esc(user.suspensionReason)}</div>` : ''}`;
+      const members = (user.familyMembers || []).filter(m => !m.archived);
+      document.getElementById('drawer-family').innerHTML = members.length
+        ? members.map(m => `<div class="p-3 rounded-xl bg-[#F6F9FC] dark:bg-[#202E3C] flex justify-between"><span><strong>${esc(m.name)}</strong> (${esc(m.relation)}${m.age != null ? ', ' + esc(m.age) : ''})</span><span>${esc(m.recordCount || 0)} records</span></div>`).join('')
+        : '<p class="text-[#65727B]">No family members added.</p>';
+      document.getElementById('drawer-sessions').innerHTML = appSessions.length
+        ? appSessions.map(s => `
+          <div class="p-3 rounded-xl bg-[#F6F9FC] dark:bg-[#202E3C] flex justify-between items-center">
+            <span><strong class="text-[#122331] dark:text-white">${esc(s.device)}</strong> · ${esc(s.platform)}${s.appVersion ? ' · v' + esc(s.appVersion) : ''}<br><span class="text-[11px]">Last active ${esc(fmtDateTime(s.lastActiveAt))}${s.ip ? ' · ' + esc(s.ip) : ''}</span></span>
+            <button onclick="terminateUserSession('${jsArg(s.sessionId)}')" class="px-2.5 py-1 rounded-lg bg-[#FFEBE5] text-[#963A2A] font-semibold">Sign out</button>
+          </div>`).join('')
+        : '<p>No devices signed in.</p>';
+      const statusBtn = document.getElementById('drawer-status-btn');
+      if (statusBtn) {
+        const suspended = user.status === 'suspended';
+        statusBtn.textContent = suspended ? 'Reactivate' : 'Suspend';
+        statusBtn.className = `py-2.5 rounded-xl font-bold ${suspended ? 'bg-[#DFF3E9] text-[#1B654E]' : 'bg-[#FFEBE5] text-[#963A2A]'}`;
+      }
+    }
+    async function refreshActiveUser() {
+      const id = liveState.activeUserId;
+      if (!id) return;
+      const [detail, list] = await Promise.all([apiFetch(`/users/${encodeURIComponent(id)}`), apiFetch('/users')]);
+      liveState.users = list.users || [];
+      renderUsers(liveState.users);
+      renderUserDrawer(detail);
+    }
+    async function toggleUserStatus() {
+      const user = liveState.activeUser;
+      if (!user || !authToken) return;
+      const suspending = user.status !== 'suspended';
+      let reason = '';
+      if (suspending) {
+        reason = prompt(`Suspend ${user.name}? They will be signed out of every device. Reason:`);
+        if (reason === null) return;
+      } else if (!confirm(`Reactivate ${user.name}'s account?`)) {
+        return;
+      }
+      try {
+        await apiFetch(`/users/${encodeURIComponent(user._id)}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: suspending ? 'suspended' : 'active', reason }),
+        });
+        showToast(suspending ? 'Account suspended and signed out' : 'Account reactivated');
+        await refreshActiveUser();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    async function terminateUserSession(sessionId) {
+      const user = liveState.activeUser;
+      if (!user || !confirm('Sign this device out of MediVault?')) return;
+      try {
+        await apiFetch(`/users/${encodeURIComponent(user._id)}/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
+        showToast('Device signed out');
+        await refreshActiveUser();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    async function exportUserData() {
+      const user = liveState.activeUser;
+      if (!user || !authToken) return;
+      if (!confirm(`Download a full data export for ${user.name}? This is written to the audit log.`)) return;
+      try {
+        const data = await apiFetch(`/users/${encodeURIComponent(user._id)}/export`, { method: 'POST' });
+        downloadFile(`medivault-export-${user.userCode}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+        showToast('Export downloaded');
+      } catch (err) {
+        showToast(err.message);
+      }
     }
     function closeUserDrawer() { document.getElementById('user-drawer').classList.add('translate-x-full'); }
 
@@ -1746,8 +2181,10 @@
           await hydrateAllFromAPI();
         } catch (err) {
           showToast(err.message);
+          return;
         }
       }
+      if (noteEl) noteEl.value = '';
       closeModal('support-modal');
       showToast('Ticket marked resolved');
     }
@@ -1760,11 +2197,12 @@
         try {
           await apiFetch('/communications', {
             method: 'POST',
-            body: JSON.stringify({ type: 'advisory', title, body, audience: 'All Family Profiles', expiresAt: '2026-12-31' }),
+            body: JSON.stringify({ type: 'advisory', title, body, audience: 'All Family Profiles', expiresAt: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) }),
           });
           await hydrateAllFromAPI();
         } catch (err) {
           showToast(err.message);
+          return;
         }
       }
       closeModal('quick-alert-modal');
@@ -1775,15 +2213,17 @@
     async function retryOCRJob(id) {
       if (authToken && id) {
         try {
-          await apiFetch(`/ocr/${id}/retry`, { method: 'POST' });
+          showToast('Reading the document again…');
+          const data = await apiFetch(`/ocr/${encodeURIComponent(id)}/retry`, { method: 'POST' });
           await hydrateAllFromAPI();
-          showToast('OCR job retried & completed');
-          return;
+          const stage = data.job?.stage;
+          showToast(stage === 'Completed' ? 'OCR finished on retry' : `OCR retry ended: ${stage || 'unknown'}${data.job?.errorReason ? ' (' + data.job.errorReason + ')' : ''}`);
         } catch (err) {
           showToast(err.message);
         }
+        return;
       }
-      showToast('OCR job retried');
+      showToast('Sign in to the API to retry OCR');
     }
 
     async function toggleProviderVerify(id) {
@@ -1819,10 +2259,26 @@
       });
     }
 
-    function handleGlobalSearch(e) {
-      if (e.key === 'Enter' && e.target.value.trim()) {
-        switchTab('records');
-        showToast(`Searching for "${e.target.value}"`);
+    // Enter searches accounts and records on the server; results replace both tables.
+    async function handleGlobalSearch(e) {
+      if (e.key !== 'Enter') return;
+      const q = e.target.value.trim();
+      if (!authToken) {
+        filterUserTable(q);
+        switchTab('users');
+        return;
+      }
+      try {
+        const qs = q ? `?q=${encodeURIComponent(q)}` : '';
+        const [u, r] = await Promise.all([apiFetch(`/users${qs}`), apiFetch(`/records${qs}`)]);
+        liveState.users = u.users || [];
+        liveState.records = r.records || [];
+        renderUsers(liveState.users);
+        renderRecords(liveState.records);
+        switchTab(liveState.users.length || !liveState.records.length ? 'users' : 'records');
+        showToast(q ? `${liveState.users.length} account(s), ${liveState.records.length} record(s) match "${q}"` : 'Search cleared');
+      } catch (err) {
+        showToast(err.message);
       }
     }
 
@@ -1837,7 +2293,24 @@
 
     function toggleNotifications() { document.getElementById('notifications-dropdown').classList.toggle('hidden'); }
     function clearNotifications() { document.getElementById('notifications-dropdown').classList.add('hidden'); showToast('Notifications cleared'); }
-    function exportAuditReport() { showToast('Exported MediVault_Audit_Nov2026.csv'); }
+    function exportAuditReport() {
+      const logs = liveState.auditLogs;
+      if (!logs.length) {
+        showToast(authToken ? 'No audit entries to export' : 'Sign in to the API to export the audit log');
+        return;
+      }
+      const cell = (v) => {
+        let s = String(v ?? '');
+        if (/^[=+\-@]/.test(s)) s = "'" + s; // keep spreadsheet apps from running it as a formula
+        return `"${s.replace(/"/g, '""')}"`;
+      };
+      const rows = [['Timestamp', 'Operator', 'Action', 'Target', 'Result', 'Details', 'IP']]
+        .concat(logs.map(l => [new Date(l.createdAt).toISOString(), l.operator, l.action, l.targetEntity, l.result, l.details, l.ip]));
+      const csv = rows.map(r => r.map(cell).join(',')).join('\r\n');
+      const name = `MediVault_Audit_${new Date().toISOString().slice(0, 10)}.csv`;
+      downloadFile(name, csv, 'text/csv');
+      showToast(`Exported ${name}`);
+    }
     async function simulateOCRJob() {
       if (authToken) {
         try {
@@ -1863,10 +2336,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      if (authToken) {
+      // The chart is created first so live data can replace its sample series.
+      setTimeout(() => {
+        if (!authToken) return;
         updateAuthUI(true);
+        apiFetch('/auth/me').then(d => updateAuthUI(true, d.admin?.name)).catch(() => {});
         hydrateAllFromAPI();
-      }
+      }, 0);
       const isDark = document.documentElement.classList.contains('dark');
       const ctx = document.getElementById('ingestionChart')?.getContext('2d');
       if (ctx) {
