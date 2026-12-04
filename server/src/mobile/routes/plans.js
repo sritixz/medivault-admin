@@ -39,7 +39,7 @@ plansRouter.get('/', (req, res) =>
   res.json({ plans: plans(), current: { plan: req.user.plan, subscription: req.user.subscription }, paymentsDriver: config.payments.driver })
 );
 
-const checkoutSchema = z.object({ memberIds: z.array(z.string()).min(1).max(20) });
+export const checkoutSchema = z.object({ memberIds: z.array(z.string()).min(1).max(20) });
 
 /** POST /plans/checkout — prices the selection and creates a payment order. */
 plansRouter.post(

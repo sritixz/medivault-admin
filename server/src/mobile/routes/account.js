@@ -45,7 +45,7 @@ router.get(
   })
 );
 
-const profileSchema = z.object({
+export const profileSchema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   dob: zDate.or(z.literal('')).optional(),
   gender: z.enum(['male', 'female', 'other', '']).optional(),
@@ -192,7 +192,7 @@ router.put(
 
 // ---- settings & notification preferences --------------------------------------------
 
-const settingsSchema = z.object({
+export const settingsSchema = z.object({
   timezone: z
     .string()
     .refine((tz) => {

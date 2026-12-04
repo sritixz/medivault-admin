@@ -17,7 +17,7 @@ const cleanText = (s) => (PLACEHOLDERS.has(String(s || '').trim().toLowerCase())
 
 const contact = z.object({ name: z.string().trim().min(1).max(80), relation: z.string().max(40).optional().default(''), phone: z.string().trim().min(5).max(20) });
 
-const schema = z.object({
+export const schema = z.object({
   // Flat fields exactly as the app's EmergencyProfile model sends them.
   allergy: z.string().max(500).optional(),
   conditions: z.string().max(500).optional(),

@@ -19,7 +19,7 @@ import { removeRemindersFor } from '../../services/reminders.js';
 const router = express.Router();
 const MAX_MEMBERS = 20;
 
-const memberSchema = z.object({
+export const memberSchema = z.object({
   name: z.string().trim().min(1).max(80),
   relation: z.enum(RELATIONS),
   age: z.coerce.number().int().min(0).max(130).optional(),

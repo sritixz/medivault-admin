@@ -12,7 +12,7 @@ import { serializeAppointment } from '../serializers.js';
 const router = express.Router();
 const tzOf = (req) => req.vault.owner.settings?.timezone || 'Asia/Kolkata';
 
-const schema = z.object({
+export const schema = z.object({
   title: z.string().trim().min(1).max(160),
   provider: z.string().max(160).optional(),
   memberId: z.string().min(1),

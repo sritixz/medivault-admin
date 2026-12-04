@@ -74,10 +74,16 @@ export function pageParams(query, { defaultLimit = 50, maxLimit = 200 } = {}) {
 
 export const zDate = z
   .string()
+  .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
   .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), 'Invalid date');
 
-export const zTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm (24h)');
+/** 24 h time. The app's "HH:MM" text fields may send "9:00"; it is stored as "09:00". */
+export const zTime = z
+  .string()
+  .trim()
+  .regex(/^([01]?\d|2[0-3]):[0-5]\d$/, 'Use HH:mm (24h)')
+  .transform((t) => t.padStart(5, '0'));
 
 export const zObjectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 

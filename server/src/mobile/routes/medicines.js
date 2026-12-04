@@ -22,7 +22,7 @@ async function loadMedicine(req) {
   return m;
 }
 
-const baseSchema = z.object({
+export const baseSchema = z.object({
   name: z.string().trim().min(1).max(120),
   memberId: z.string().min(1),
   dose: z.string().max(200).optional(), // "1 tablet · After lunch"

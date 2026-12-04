@@ -1,0 +1,233 @@
+{
+  "models": {
+    "FamilyMember": {
+      "id": "String",
+      "name": "String",
+      "shortName": "String",
+      "relation": "String",
+      "age": "int",
+      "initials": "String",
+      "color": "String",
+      "bloodGroup": "String"
+    },
+    "MedicalRecord": {
+      "id": "int",
+      "title": "String",
+      "category": "String",
+      "memberId": "String",
+      "provider": "String",
+      "date": "String",
+      "type": "String",
+      "notes": "String",
+      "bookmarked": "bool",
+      "archived": "bool",
+      "tags": "List<String>"
+    },
+    "MedicineItem": {
+      "id": "int",
+      "name": "String",
+      "dose": "String",
+      "time": "String",
+      "memberId": "String",
+      "stopped": "bool",
+      "completed": "bool"
+    },
+    "AppointmentItem": {
+      "id": "int",
+      "title": "String",
+      "provider": "String",
+      "date": "String",
+      "time": "String",
+      "memberId": "String"
+    },
+    "InsurancePolicy": {
+      "id": "int",
+      "name": "String",
+      "provider": "String",
+      "policyNumber": "String",
+      "coverAmount": "String",
+      "expiryDate": "String"
+    },
+    "EmergencyProfile": {
+      "allergy": "String",
+      "conditions": "String",
+      "medicines": "String",
+      "emergencyContact": "String",
+      "contactPhone": "String"
+    }
+  },
+  "mock": {
+    "categories": [
+      "All records",
+      "Prescriptions",
+      "Lab reports",
+      "Specialist records",
+      "Vaccinations",
+      "Dental",
+      "Radiology & imaging",
+      "Consultation notes",
+      "Discharge summaries",
+      "Bills & payments",
+      "Surgery & procedures",
+      "Insurance documents",
+      "Allergy & condition",
+      "Other medical"
+    ],
+    "FamilyMember": [
+      {
+        "id": "vikram",
+        "name": "Vikram Sharma",
+        "shortName": "Vikram",
+        "relation": "Self",
+        "age": 40,
+        "initials": "VS",
+        "color": "mint",
+        "bloodGroup": "B+"
+      },
+      {
+        "id": "pooja",
+        "name": "Pooja Sharma",
+        "shortName": "Pooja",
+        "relation": "Wife",
+        "age": 37,
+        "initials": "PS",
+        "color": "peach",
+        "bloodGroup": "O+"
+      },
+      {
+        "id": "aarav",
+        "name": "Aarav Sharma",
+        "shortName": "Aarav",
+        "relation": "Son",
+        "age": 8,
+        "initials": "AS",
+        "color": "blue",
+        "bloodGroup": "B+"
+      },
+      {
+        "id": "deepak",
+        "name": "Deepak Sharma",
+        "shortName": "Deepak",
+        "relation": "Father",
+        "age": 68,
+        "initials": "DS",
+        "color": "lilac",
+        "bloodGroup": "B+"
+      }
+    ],
+    "MedicalRecord": [
+      {
+        "id": 1,
+        "title": "General physician prescription",
+        "category": "Prescriptions",
+        "memberId": "vikram",
+        "provider": "Dr. Ananya Roy",
+        "date": "2026-11-02",
+        "type": "PDF",
+        "notes": "Follow-up prescription. Review medicines with your doctor."
+      },
+      {
+        "id": 2,
+        "title": "Complete blood count",
+        "category": "Lab reports",
+        "memberId": "vikram",
+        "provider": "City Diagnostics",
+        "date": "2026-10-28",
+        "type": "PDF",
+        "notes": "Sample report. Results belong in the attached document."
+      },
+      {
+        "id": 3,
+        "title": "Dental consultation notes",
+        "category": "Dental",
+        "memberId": "pooja",
+        "provider": "Dr. Meera Shah",
+        "date": "2026-10-25",
+        "type": "PDF",
+        "notes": "Routine dental consultation and follow-up notes."
+      },
+      {
+        "id": 4,
+        "title": "Influenza vaccination record",
+        "category": "Vaccinations",
+        "memberId": "aarav",
+        "provider": "Family Health Clinic",
+        "date": "2026-10-20",
+        "type": "PDF",
+        "notes": "Sample vaccination entry. Confirm dates against original record."
+      },
+      {
+        "id": 5,
+        "title": "Knee X-ray report",
+        "category": "Radiology & imaging",
+        "memberId": "deepak",
+        "provider": "City Imaging Centre",
+        "date": "2026-10-18",
+        "type": "PDF",
+        "notes": "Radiology report and consultation notes."
+      },
+      {
+        "id": 6,
+        "title": "Annual health checkup",
+        "category": "Lab reports",
+        "memberId": "pooja",
+        "provider": "City Diagnostics",
+        "date": "2026-10-15",
+        "type": "PDF",
+        "notes": "Annual health test record."
+      }
+    ],
+    "MedicineItem": [
+      {
+        "id": 1,
+        "name": "Metformin 500 mg",
+        "dose": "1 tablet · After lunch",
+        "time": "14:00",
+        "memberId": "vikram"
+      },
+      {
+        "id": 2,
+        "name": "Vitamin D supplement",
+        "dose": "As prescribed · After breakfast",
+        "time": "09:00",
+        "memberId": "deepak"
+      }
+    ],
+    "AppointmentItem": [
+      {
+        "id": 1,
+        "title": "Annual health review",
+        "provider": "Dr. Ananya Roy",
+        "date": "2026-11-10",
+        "time": "10:30",
+        "memberId": "vikram"
+      }
+    ],
+    "InsurancePolicy": [
+      {
+        "id": 1,
+        "name": "Family health policy",
+        "provider": "Sample insurer",
+        "policyNumber": "MV-DEMO-2026",
+        "coverAmount": "5,00,000",
+        "expiryDate": "2027-03-31"
+      }
+    ],
+    "emergencies": {
+      "vikram": {
+        "allergy": "Penicillin",
+        "conditions": "Type 2 diabetes",
+        "medicines": "Metformin 500 mg",
+        "emergencyContact": "Pooja Sharma",
+        "contactPhone": "+91 98765 43210"
+      }
+    },
+    "emergencyDefault": {
+      "allergy": "None known",
+      "conditions": "None reported",
+      "medicines": "None",
+      "emergencyContact": "Not added",
+      "contactPhone": "Not added"
+    }
+  }
+}

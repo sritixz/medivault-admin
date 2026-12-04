@@ -216,7 +216,7 @@ router.get(
 
 // ---- create (scan / upload / manual) ---------------------------------------------------------
 
-const createSchema = z.object({
+export const createSchema = z.object({
   title: z.string().trim().max(160).optional(),
   category: zCategory.optional(),
   subCategory: z.string().max(60).optional(),
@@ -353,7 +353,7 @@ router.get(
   })
 );
 
-const patchSchema = z.object({
+export const patchSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
   category: zCategory.optional(),
   subCategory: z.string().max(60).optional(),

@@ -15,7 +15,8 @@ Response field names match the Flutter models in `lib/core/models/` (`MedicalRec
 | Auth error codes | `TOKEN_EXPIRED` → call `/auth/refresh`; `TOKEN_INVALID` / `SESSION_REVOKED` → sign the user out; `ACCOUNT_SUSPENDED` (403) |
 | Family vault (caregiver) | Send `X-Vault-Owner: <ownerUserId>` to act on another user's vault you were granted (view / manage). Without it, requests act on your own vault. |
 | Family member scope | `memberId` query or body field (`all` or omitted = every member you can see) |
-| Dates / times | Dates `YYYY-MM-DD`, times `HH:mm` (24 h), in the user's time zone (`settings.timezone`, default `Asia/Kolkata`) |
+| Dates / times | Dates `YYYY-MM-DD`, times `HH:mm` (24 h; `9:00` is accepted and stored as `09:00`), in the user's time zone (`settings.timezone`, default `Asia/Kolkata`) |
+| App field values | `FamilyMember.age` is always an int (`0` when unknown). `MedicalRecord.type` is `PDF` or `Image`; a record with no file uses the app's default `PDF` and has `hasFile: false`. |
 | Paging | `?page=1&limit=50` on list routes; responses name the list (`records`, `events`, `notifications` ...) and paged ones add `page, limit, total` |
 | Destructive deletes | Deleting a record, member, medicine or policy needs `?confirm=true` |
 | Uploads | `multipart/form-data`, PDF/JPEG/PNG, checked by file signature, encrypted at rest (AES-256-GCM), size and storage-quota limits from `/meta` |
@@ -208,8 +209,21 @@ npm install
 npm run migrate   # only for a database created before the mobile API
 npm run seed      # demo data matching the Flutter mock data (user +91 98765 43210)
 npm run dev
-npm test          # unit + HTTP smoke tests (no database needed)
+npm test          # unit, HTTP smoke and Flutter contract tests (no database needed)
 ```
+
+### Flutter contract test
+
+`test/contract.test.js` reads the Flutter app's Dart source (model fields in `lib/core/models/`, sample data in `lib/core/data/mock_data.dart`, the emergency fallback in `lib/providers/app_state.dart`) and checks that:
+
+- every model field is in the API response with the matching type;
+- the seeded demo data (`src/demoData.js`) serializes to the same values as `MockData`;
+- the payloads each screen builds (add member, medicine, appointment, record; update record; emergency profile; plan; reminders; profile name) pass the API's validation;
+- the demo documents pass the Mongoose schemas.
+
+It uses `../medivault-flutter` next to this repo (or `FLUTTER_REPO`) when present and fails if `test/fixtures/flutter-contract.json` is out of date; otherwise it uses that fixture. After changing the app's models or mock data, run `node test/flutterContract.js` to refresh the fixture.
+
+Deliberate differences: ids are strings, and the demo appointment is dated 2026-12-20 (the mock's 2026-11-10 is in the past).
 
 With `OTP_DEMO_CODE=123456` in `.env` (development only), the demo user can sign in with the same code the Flutter mock login uses.
 

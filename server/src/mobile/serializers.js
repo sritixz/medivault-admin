@@ -36,13 +36,19 @@ export function serializeUser(u) {
   };
 }
 
+function memberAge(m) {
+  if (m.dob) return ageFromDob(m.dob);
+  return Number.isInteger(m.age) ? m.age : null;
+}
+
 export function serializeMember(m) {
   return {
     id: m.memberId,
     name: m.name,
     shortName: m.shortName || m.name.split(' ')[0],
     relation: m.relation,
-    age: m.dob ? ageFromDob(m.dob) : m.age ?? null,
+    // FamilyMember.age is a non-nullable int in the app: 0 when unknown.
+    age: memberAge(m) ?? 0,
     initials: m.initials,
     color: m.color,
     bloodGroup: m.bloodGroup || 'Unknown',
@@ -78,8 +84,11 @@ export function serializeRecord(r, { detail = false } = {}) {
     facility: r.facility || '',
     lab: r.lab || '',
     date: r.recordDate,
-    type: r.fileType === 'PDF' ? 'PDF' : r.fileType === 'NONE' ? 'None' : 'Image',
+    // The app's MedicalRecord.type is 'PDF' | 'Image' (default 'PDF'); records without a file use the
+    // default, and hasFile / fileType tell them apart.
+    type: r.fileType === 'JPG' || r.fileType === 'PNG' ? 'Image' : 'PDF',
     fileType: r.fileType,
+    hasFile: pages.length > 0,
     notes: r.notes || '',
     bookmarked: !!r.bookmarked,
     archived: !!r.isArchived,
@@ -259,7 +268,7 @@ export function serializeEmergency(e, member) {
     memberId: member.memberId,
     memberName: member.name,
     bloodGroup: member.bloodGroup || 'Unknown',
-    age: member.dob ? ageFromDob(member.dob) : member.age ?? null,
+    age: memberAge(member),
     allergy: e?.allergies?.length ? e.allergies.join(', ') : 'None known',
     conditions: e?.conditions?.length ? e.conditions.join(', ') : 'None reported',
     medicines: e?.criticalMedicines?.length ? e.criticalMedicines.join(', ') : 'None',
