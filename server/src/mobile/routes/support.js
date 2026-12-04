@@ -16,6 +16,12 @@ const serialize = (t) => ({
   status: t.status,
   createdAt: t.createdAt,
   updatedAt: t.updatedAt,
+  // The opening description is the first message; internal notes are never included.
+  messages: [
+    { from: 'user', authorName: t.customerName, body: t.description, createdAt: t.createdAt },
+    ...(t.messages || []).map((m) => ({ from: m.from, authorName: m.authorName, body: m.body, createdAt: m.createdAt })),
+  ],
+  awaitingReply: (t.messages || []).length > 0 && t.messages[t.messages.length - 1].from === 'support' && !['Resolved', 'Closed'].includes(t.status),
 });
 
 router.get(
@@ -57,6 +63,20 @@ router.get(
     const t = await SupportTicket.findOne({ _id: req.params.id, userId: req.user._id }).lean();
     if (!t) throw notFound('Ticket');
     res.json({ ticket: serialize(t) });
+  })
+);
+
+/** POST /support/:id/messages — the family adds to the conversation (reopens a resolved case). */
+router.post(
+  '/:id/messages',
+  ah(async (req, res) => {
+    const { body } = parse(z.object({ body: z.string().trim().min(1).max(5000) }), req.body);
+    const t = await SupportTicket.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!t) throw notFound('Ticket');
+    t.messages.push({ from: 'user', authorName: req.user.name, body });
+    if (['Resolved', 'Closed'].includes(t.status)) t.status = 'Open';
+    await t.save();
+    res.status(201).json({ ticket: serialize(t.toObject()) });
   })
 );
 

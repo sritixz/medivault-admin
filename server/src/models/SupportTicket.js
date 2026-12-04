@@ -24,6 +24,15 @@ const supportTicketSchema = new mongoose.Schema(
       enum: ['Open', 'In Progress', 'Resolved', 'Closed'],
       default: 'Open',
     },
+    // Conversation with the family (shown in the app). Internal notes below are never shown to them.
+    messages: [
+      {
+        from: { type: String, enum: ['user', 'support'], required: true },
+        authorName: { type: String, default: '' },
+        body: { type: String, required: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     internalNotes: [
       {
         note: String,

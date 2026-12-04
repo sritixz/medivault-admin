@@ -77,6 +77,8 @@ async function activate(user, { memberIds, orderId, paymentId, amountInr }) {
   await user.save();
   await SubscriptionTransaction.create({
     transactionId: paymentId || orderId,
+    userId: user._id,
+    orderId: orderId || '',
     customerName: user.name,
     amountInr,
     memberCount: memberIds.length,

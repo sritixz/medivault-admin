@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { config } from './config/env.js';
-import { requireSuperAdmin } from './middleware/auth.js';
+import { requireAdmin, permit } from './middleware/auth.js';
 
 import authRoutes from './routes/auth.js';
 import dashboardRoutes from './routes/dashboard.js';
@@ -18,6 +18,8 @@ import supportRoutes from './routes/support.js';
 import billingRoutes from './routes/billing.js';
 import auditRoutes from './routes/audit.js';
 import ordersRoutes from './routes/orders.js';
+import adminsRoutes from './routes/admins.js';
+import loansRoutes from './routes/loans.js';
 
 import mobileApi from './mobile/index.js';
 import publicPages from './mobile/public.js';
@@ -53,16 +55,21 @@ export function createApp() {
 
   // ---- Super Admin console API ----
   app.use('/api/auth', authRoutes);
-  app.use('/api/dashboard', requireSuperAdmin, dashboardRoutes);
-  app.use('/api/users', requireSuperAdmin, usersRoutes);
-  app.use('/api/records', requireSuperAdmin, recordsRoutes);
-  app.use('/api/ocr', requireSuperAdmin, ocrRoutes);
-  app.use('/api/providers', requireSuperAdmin, providersRoutes);
-  app.use('/api/communications', requireSuperAdmin, communicationsRoutes);
-  app.use('/api/tickets', requireSuperAdmin, supportRoutes);
-  app.use('/api/billing', requireSuperAdmin, billingRoutes);
-  app.use('/api/audit', requireSuperAdmin, auditRoutes);
-  app.use('/api/orders', requireSuperAdmin, ordersRoutes);
+  // Roles: SUPER_ADMIN can do everything; SUPPORT runs day-to-day operations; VIEWER only reads.
+  // Break-glass, exports, account status, plans, refunds, content and the admin team stay Super Admin.
+  const ALL = ['SUPPORT', 'VIEWER'];
+  app.use('/api/dashboard', requireAdmin, permit({ read: ALL }), dashboardRoutes);
+  app.use('/api/users', requireAdmin, permit({ read: ALL }), usersRoutes);
+  app.use('/api/records', requireAdmin, permit({ read: ALL }), recordsRoutes);
+  app.use('/api/ocr', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), ocrRoutes);
+  app.use('/api/providers', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), providersRoutes);
+  app.use('/api/communications', requireAdmin, permit({ read: ALL }), communicationsRoutes);
+  app.use('/api/tickets', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), supportRoutes);
+  app.use('/api/billing', requireAdmin, permit({ read: ALL }), billingRoutes);
+  app.use('/api/audit', requireAdmin, permit({ read: ['VIEWER'] }), auditRoutes);
+  app.use('/api/orders', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), ordersRoutes);
+  app.use('/api/loans', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), loansRoutes);
+  app.use('/api/admins', requireAdmin, permit(), adminsRoutes);
 
   // Admin console frontend
   app.use(express.static(clientDir));

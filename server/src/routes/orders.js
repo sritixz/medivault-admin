@@ -6,6 +6,7 @@ import { MedicineOrder } from '../models/MedicineOrder.js';
 import { User } from '../models/User.js';
 import { recordAudit } from '../utils/audit.js';
 import { notify } from '../services/notifications.js';
+import { pageParams } from '../lib/http.js';
 
 const router = express.Router();
 
@@ -26,7 +27,11 @@ router.get('/', async (req, res) => {
       if (!STATUSES.includes(req.query.status)) return res.status(400).json({ error: 'Invalid status filter.' });
       filter.status = req.query.status;
     }
-    const orders = await MedicineOrder.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+    const { limit, page, skip } = pageParams(req.query);
+    const [orders, total] = await Promise.all([
+      MedicineOrder.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      MedicineOrder.countDocuments(filter),
+    ]);
     const owners = await User.find({ _id: { $in: [...new Set(orders.map((o) => String(o.ownerId)))] } })
       .select('name userCode familyMembers.memberId familyMembers.name')
       .lean();
@@ -43,6 +48,9 @@ router.get('/', async (req, res) => {
         };
       }),
       statuses: STATUSES,
+      total,
+      page,
+      pages: Math.max(1, Math.ceil(total / limit)),
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -25,6 +25,7 @@ import { timelineRouter, summaryRouter } from './routes/timeline.js';
 import { offersRouter, alertsRouter } from './routes/offers.js';
 import { plansRouter } from './routes/plans.js';
 
+import { healthFundRouter, loanRouter } from './routes/healthFund.js';
 const router = express.Router();
 
 // Public
@@ -71,6 +72,8 @@ router.use('/caregivers', caregiverRoutes);
 router.use('/support', supportRoutes);
 router.use('/vitals', vitalRoutes);
 router.use('/medicine-orders', orderRoutes);
+router.use('/health-fund', healthFundRouter);
+router.use('/loan-requests', loanRouter);
 
 router.use((req, res, next) => next(new HttpError(404, `No route for ${req.method} ${req.baseUrl}${req.path}`)));
 

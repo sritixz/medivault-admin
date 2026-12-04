@@ -125,3 +125,20 @@ test('unknown text falls back to Other medical', () => {
   assert.equal(classify('hello world'), 'Other medical');
   assert.equal(extractDate('no dates here'), '');
 });
+
+test('admin two-factor codes match the RFC 6238 reference values', async () => {
+  const { base32Encode, totpAt, verifyTotp, matchTotpStep, generateSecret } = await import('../src/lib/totp.js');
+  const secret = base32Encode(Buffer.from('12345678901234567890'));
+  assert.equal(secret, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
+  // RFC 6238 appendix B (SHA-1), last 6 digits.
+  assert.equal(totpAt(secret, 59 * 1000), '287082');
+  assert.equal(totpAt(secret, 1111111109 * 1000), '081804');
+  assert.equal(totpAt(secret, 1234567890 * 1000), '005924');
+  const now = 1234567890 * 1000;
+  assert.ok(verifyTotp(secret, '005924', now));
+  assert.ok(verifyTotp(secret, totpAt(secret, now - 30000), now), 'one step of clock drift is allowed');
+  assert.ok(!verifyTotp(secret, totpAt(secret, now - 90000), now));
+  assert.ok(!verifyTotp(secret, 'abcdef', now));
+  assert.equal(matchTotpStep(secret, '005924', now), Math.floor(1234567890 / 30));
+  assert.equal(generateSecret().length, 32);
+});

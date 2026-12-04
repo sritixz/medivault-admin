@@ -46,6 +46,33 @@ router.patch('/:id/verify', async (req, res) => {
   }
 });
 
+const EDITABLE = ['name', 'category', 'address', 'phone', 'hours'];
+
+router.patch('/:id', async (req, res) => {
+  try {
+    const provider = await Provider.findById(req.params.id);
+    if (!provider) return res.status(404).json({ error: 'Provider not found.' });
+    for (const k of EDITABLE) if (req.body?.[k] !== undefined && String(req.body[k]).trim()) provider[k] = String(req.body[k]).trim();
+    await provider.save();
+    await recordAudit(req, { action: 'PROVIDER_EDITED', targetEntity: provider.name });
+    res.json({ provider });
+  } catch (err) {
+    res.status(err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500).json({ error: err.message });
+  }
+});
+
+router.delete('/:id', async (req, res) => {
+  try {
+    const provider = await Provider.findById(req.params.id);
+    if (!provider) return res.status(404).json({ error: 'Provider not found.' });
+    await provider.deleteOne();
+    await recordAudit(req, { action: 'PROVIDER_REMOVED', targetEntity: provider.name });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.name === 'CastError' ? 404 : 500).json({ error: err.message });
+  }
+});
+
 router.post('/:id/resolve-report', async (req, res) => {
   try {
     const { accept } = req.body;

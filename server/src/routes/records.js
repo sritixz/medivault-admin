@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { MedicalRecord, RECORD_CATEGORIES } from '../models/MedicalRecord.js';
 import { AdminUser } from '../models/AdminUser.js';
 import { recordAudit } from '../utils/audit.js';
-import { escapeRegex } from '../lib/http.js';
+import { escapeRegex, pageParams } from '../lib/http.js';
 
 const router = express.Router();
 
@@ -19,8 +19,12 @@ router.get('/', async (req, res) => {
       const regex = new RegExp(escapeRegex(String(q)), 'i');
       filter.$or = [{ title: regex }, { memberName: regex }, { provider: regex }, { recordCode: regex }];
     }
-    const records = await MedicalRecord.find(filter).select(LIST_FIELDS).sort({ createdAt: -1 }).limit(500).lean();
-    res.json({ records, categories: RECORD_CATEGORIES });
+    const { limit, page, skip } = pageParams(req.query);
+    const [records, total] = await Promise.all([
+      MedicalRecord.find(filter).select(LIST_FIELDS).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+      MedicalRecord.countDocuments(filter),
+    ]);
+    res.json({ records, categories: RECORD_CATEGORIES, total, page, pages: Math.max(1, Math.ceil(total / limit)) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

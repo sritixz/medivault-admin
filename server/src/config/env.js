@@ -101,6 +101,17 @@ export const config = {
     razorpayWebhookSecret: env.RAZORPAY_WEBHOOK_SECRET,
     memberPlanPriceInr: Number(env.MEMBER_PLAN_PRICE_INR || 499),
   },
+  // Seller details printed on GST tax invoices for membership payments.
+  company: {
+    legalName: env.COMPANY_LEGAL_NAME || 'MediVault Health Technologies Pvt. Ltd.',
+    address: env.COMPANY_ADDRESS || 'Address not configured (set COMPANY_ADDRESS)',
+    gstin: env.COMPANY_GSTIN || '',
+    state: env.COMPANY_STATE || 'Delhi',
+    stateCode: env.COMPANY_STATE_CODE || '07',
+    sac: env.GST_SAC_CODE || '998431',
+    gstRatePct: Number(env.GST_RATE_PCT || 18),
+    invoicePrefix: env.INVOICE_PREFIX || 'MV',
+  },
   plans: {
     freeStorageMb: Number(env.FREE_STORAGE_MB || 1024),
     premiumStorageMbPerMember: Number(env.PREMIUM_STORAGE_MB_PER_MEMBER || 12800),

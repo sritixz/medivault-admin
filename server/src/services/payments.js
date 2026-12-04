@@ -25,6 +25,19 @@ export async function createOrder({ amountInr, receipt, notes }) {
 }
 
 /** Verifies the checkout signature returned to the app by Razorpay. */
+/** Refunds all or part of a captured payment (amount in rupees). Preview mode only records it. */
+export async function refundPayment({ paymentId, amountInr, notes = {} }) {
+  if (config.payments.driver !== 'razorpay') return { driver: 'preview', refundId: `rfnd_preview_${Date.now()}` };
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: 'POST',
+    headers: { Authorization: rzpAuth(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: Math.round(amountInr * 100), notes }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error?.description || `Razorpay refund failed (${res.status}).`);
+  return { driver: 'razorpay', refundId: json.id };
+}
+
 export function verifyPayment({ orderId, paymentId, signature }) {
   if (config.payments.driver === 'preview') return orderId.startsWith('preview_');
   const expected = crypto.createHmac('sha256', config.payments.razorpayKeySecret).update(`${orderId}|${paymentId}`).digest('hex');
