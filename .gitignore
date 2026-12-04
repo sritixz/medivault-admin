@@ -8,6 +8,10 @@ server/node_modules
 # Testing
 coverage
 
+# Uploaded (encrypted) user files from the local storage driver
+server/uploads
+uploads
+
 # Production
 dist
 client/dist

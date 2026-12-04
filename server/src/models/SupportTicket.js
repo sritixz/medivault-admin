@@ -3,12 +3,15 @@ import mongoose from 'mongoose';
 const supportTicketSchema = new mongoose.Schema(
   {
     caseCode: { type: String, required: true, unique: true },
+    // Set when the ticket was raised from the mobile app.
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+    source: { type: String, enum: ['admin', 'app'], default: 'admin' },
     customerName: { type: String, required: true },
     subject: { type: String, required: true },
     description: { type: String, required: true },
     category: {
       type: String,
-      enum: ['Upload Issue', 'OCR Correction', 'Login Help', 'Billing', 'App Bug'],
+      enum: ['Upload Issue', 'OCR Correction', 'Login Help', 'Billing', 'App Bug', 'Provider Info', 'Sharing', 'Privacy', 'Other'],
       default: 'Upload Issue',
     },
     priority: {

@@ -1,6 +1,8 @@
 import express from 'express';
 import { User } from '../models/User.js';
 import { recordAudit } from '../utils/audit.js';
+import { escapeRegex } from '../lib/http.js';
+import { revokeSessions } from '../mobile/sessions.js';
 
 const router = express.Router();
 
@@ -11,7 +13,7 @@ router.get('/', async (req, res) => {
     if (plan && plan !== 'all') filter.plan = plan;
     if (status && status !== 'all') filter.status = status;
     if (q) {
-      const regex = new RegExp(q, 'i');
+      const regex = new RegExp(escapeRegex(q), 'i');
       filter.$or = [{ name: regex }, { email: regex }, { phone: regex }, { userCode: regex }];
     }
     const users = await User.find(filter).sort({ createdAt: -1 }).lean();
@@ -63,6 +65,8 @@ router.delete('/:id/sessions/:sessionId', async (req, res) => {
 
     user.sessions = user.sessions.filter((s) => s.sessionId !== req.params.sessionId);
     await user.save();
+    // Also sign that device out of the mobile app (its refresh token stops working).
+    await revokeSessions({ userId: user._id, sessionId: req.params.sessionId }, 'admin_terminated');
 
     await recordAudit(req, {
       action: 'SESSION_TERMINATED',

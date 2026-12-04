@@ -14,6 +14,10 @@ const ocrJobSchema = new mongoose.Schema(
     },
     durationSec: { type: Number, default: 0 },
     errorReason: { type: String, default: '' },
+    // Set for jobs created by the mobile upload pipeline.
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    recordId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicalRecord', default: null },
+    engine: { type: String, default: '' },
   },
   { timestamps: true }
 );

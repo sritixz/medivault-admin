@@ -40,7 +40,17 @@ npm run dev
 ```
 Open `http://localhost:5000` in your browser and click **Connect API** in the top-right corner to sign in as Super Admin.
 
-## API Endpoints (`/api/*`)
+## Mobile App API (`/api/app/*`)
+The backend for the Flutter app (`medivault-flutter`): OTP sign-in, family members, records with upload + OCR, medicines and dose tracking, appointments, vaccinations, vitals, insurance and claims, emergency QR profile, secure shares, timeline, search, reminders and push, nearby discovery, plans/payments, caregivers and support.
+Full route reference, integration drivers and Flutter integration notes: [`docs/MOBILE_API.md`](docs/MOBILE_API.md).
+
+```bash
+cd server
+npm run migrate   # once, for a database created before the mobile API
+npm test          # unit + HTTP smoke tests (no database needed)
+```
+
+## Admin API Endpoints (`/api/*`)
 - `POST /api/auth/login` · `GET /api/auth/me`
 - `GET /api/dashboard/stats`
 - `GET /api/users` · `PATCH /api/users/:id/status` · `POST /api/users/:id/export` · `DELETE /api/users/:id/sessions/:sessionId`

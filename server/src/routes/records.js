@@ -1,6 +1,7 @@
 import express from 'express';
 import { MedicalRecord, RECORD_CATEGORIES } from '../models/MedicalRecord.js';
 import { recordAudit } from '../utils/audit.js';
+import { escapeRegex } from '../lib/http.js';
 
 const router = express.Router();
 
@@ -10,7 +11,7 @@ router.get('/', async (req, res) => {
     const filter = {};
     if (category && category !== 'all') filter.category = category;
     if (q) {
-      const regex = new RegExp(q, 'i');
+      const regex = new RegExp(escapeRegex(q), 'i');
       filter.$or = [{ title: regex }, { memberName: regex }, { provider: regex }, { recordCode: regex }];
     }
     const records = await MedicalRecord.find(filter).sort({ createdAt: -1 }).lean();
