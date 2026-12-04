@@ -42,9 +42,29 @@ The companion app changes are on the same branch name in `medivault-flutter`.
   `POST /api/ocr/simulate` is disabled in production.
 - New end-to-end test covering the admin routes.
 
+## Admin roles, billing and family services
+- **Admin roles**: Super Admin, Support (can act on cases, orders, OCR, providers, loans) and Viewer
+  (read-only, no audit log). Super Admins add admins (temporary password, changed at first sign-in),
+  change roles, turn accounts off and reset them. Sign-in locks for 15 minutes after 5 wrong
+  passwords. Optional two-factor sign-in with an authenticator app (RFC 6238 codes, each code once).
+- **Billing**: GST tax invoice per payment (sequential number per financial year, CGST+SGST or IGST by
+  place of supply; company details from `COMPANY_*`, `GST_SAC_CODE`, `GST_RATE_PCT`,
+  `INVOICE_PREFIX`), full or partial refunds through Razorpay (a full refund moves the family to
+  Free), and plan changes from the user drawer (complimentary months or back to Free).
+- **Content**: advisories and offers can be edited, stopped (expired) and deleted; past-date items
+  expire on their own. Providers can be edited and removed.
+- **Support**: cases are conversations. Replies reach the family in the app and as a notification;
+  internal notes stay internal. The app can reply (`POST /api/app/support/:id/messages`).
+- **Health Fund and Emergency Health Loan** (app API `/health-fund`, `/loan-requests`): savings goal
+  and entries; loan requests reviewed in the new **Health Loans** tab (submitted → in review →
+  referred to a partner → approved, or declined), with the feature waitlist counts.
+- **Paging**: users, records, orders, billing, audit log, cases and loans load in pages with "Load
+  more" (audit export up to 1000 rows).
+
 ## Testing
-- `cd server && npm test` without a database: 33 tests, 32 pass, 1 skipped (the end-to-end suite).
+- `cd server && npm test` without a database: 34 tests, 33 pass, 1 skipped (the end-to-end suite).
 - With MongoDB 7.0 (`MONGO_URI_TEST=mongodb://127.0.0.1:27017/medivault_e2e_test npm test`):
-  49 tests, 49 pass, including the new admin console test.
+  51 tests, 51 pass, including the admin console test and the new test for roles, two-factor,
+  invoices, refunds, content, support replies, Health Fund and loans.
 - Admin console checked in a browser against a seeded local server: sign-in, dashboard, billing,
   bell menu, chart periods, user drawer, orders tab, break-glass refusal and audit log.

@@ -182,7 +182,22 @@ Response field names match the Flutter models in `lib/core/models/` (`MedicalRec
 | PATCH / DELETE | `/caregivers/:id` | Change / revoke a grant |
 | GET | `/caregivers/received` | Vaults shared with you |
 | POST | `/caregivers/received/:id/accept` · `/decline` | Respond to an invite |
-| GET / POST | `/support` · GET `/support/:id` | Support tickets (shown in the admin console) |
+| GET / POST | `/support` · GET `/support/:id` | Support cases. Each case has `messages` (the description first, then replies; internal notes are never sent) and `awaitingReply` |
+| POST | `/support/:id/messages` | Family reply `{ body }`; reopens a resolved case |
+
+### Health Fund and Emergency Health Loan
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health-fund` | `{ fund: { goalInr, monthlyTargetInr, balanceInr, depositedInr, withdrawnInr, thisMonthInr, progressPct, entries[] } }` |
+| PUT | `/health-fund/goal` | `{ goalInr, monthlyTargetInr? }` |
+| POST | `/health-fund/entries` | `{ kind: deposit\|withdrawal, amountInr, note?, memberId?, date? }`; a withdrawal cannot exceed the balance |
+| DELETE | `/health-fund/entries/:entryId` | Remove an entry |
+| GET | `/loan-requests` | The family's loan requests (`submitted → in_review → referred → approved`, or `declined` / `withdrawn`) |
+| POST | `/loan-requests` | Owner only. `{ memberId, amountInr (5,000–50,00,000), purpose, hospital?, treatmentDate?, monthlyIncomeInr?, contactPhone, consentToShare: true }`; at most 3 open |
+| POST | `/loan-requests/:id/withdraw` | Withdraw an open request |
+
+The admin console reviews requests under **Health Loans** (`/api/loans`) and refers them to a lending
+partner; the family is notified at each step. MediVault itself does not lend or hold money.
 
 ## Integrations and drivers
 
@@ -237,10 +252,13 @@ MONGO_URI_TEST=mongodb://127.0.0.1:27017/medivault_e2e_test npm test
 
 Note: `POST /auth/otp/verify` answers `201` when it creates the account and `200` otherwise.
 
-## Changes needed in the Flutter app
+## Flutter app status
 
-- Replace `MockData` with an HTTP client (for example `dio`) pointed at `/api/app`, with a token interceptor that refreshes on `TOKEN_EXPIRED` and stores the rotated refresh token in secure storage.
-- `id` is `int` in `MedicalRecord`, `MedicineItem`, `AppointmentItem` and `InsurancePolicy`; the API returns **string** ids, so change those fields to `String`.
-- Send `X-Vault-Owner` when the user switches to a vault shared with them.
-- Upload records with multipart `files`, then poll `GET /records/:id` until `ocrStatus` is `completed` (or use `ocrMode=sync` for a single page).
-- Register the FCM token with `PUT /auth/push-token`; push `data` carries `notificationId`, `type` and, for reminders, `reminderId`, `refModel`, `refId`, `scheduledAt` for deep links. Lock-screen text is generic; the full text comes from `GET /notifications`.
+The app on branch `feature/end-to-end-integration` uses every route above: sign-in and sessions,
+vault, records, family, medicines, appointments, insurance, emergency, sharing, nearby, offers and
+orders, plans with Razorpay, push token registration, signed-in devices, caregivers (with
+`X-Vault-Owner`), support conversations, reminders, vitals, vaccinations, Health Fund and loan
+requests, settings (including `language`), export and deletion.
+
+Push `data` carries `notificationId`, `type` and, for reminders, `reminderId`, `refModel`, `refId`,
+`scheduledAt` for deep links. Lock-screen text is generic; the full text comes from `GET /notifications`.

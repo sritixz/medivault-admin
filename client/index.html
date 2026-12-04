@@ -1533,8 +1533,9 @@
     refreshIcons();
     let ingestionChartInstance = null;
 
-    // Express API Base URL (same-origin when served by Express on :5000, or localhost:5000 when opened directly)
-    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5000/api' : (window.location.port === '5000' ? '/api' : 'http://localhost:5000/api');
+    // Express API Base URL: same origin when the server serves this page (any port), localhost:5000 when
+    // the file is opened directly.
+    const API_BASE = /^https?:$/.test(window.location.protocol) ? '/api' : 'http://localhost:5000/api';
     let authToken = safeStorage.getItem('medivault_admin_token') || '';
     const liveState = {
       users: [],
