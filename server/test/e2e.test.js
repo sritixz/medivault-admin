@@ -552,4 +552,146 @@ if (!MONGO) {
     assert.ok([401, 403].includes((await call('GET', '/api/app/me', { token: again.accessToken })).status), 'suspended account is signed out');
     ok(await call('PATCH', `/api/users/${owner._id}/status`, { ...A, body: { status: 'active' } }));
   });
+  test('admin roles, two-factor, invoices, refunds, content, support replies, health fund, loans', async () => {
+    const { totpAt } = await import('../src/lib/totp.js');
+    const login = async (email, password, totpCode) => call('POST', '/api/auth/login', { token: null, body: { email, password, totpCode } });
+    const A = { token: ok(await login('admin@e2e.test', 'Adm1n!pass')).token };
+    const app = await signIn({ email: 'Vikram@Example.com' });
+    const U = { token: app.accessToken };
+
+    // Team: create a Support and a Viewer admin; temporary passwords must be changed.
+    const sup = ok(await call('POST', '/api/admins', { ...A, body: { name: 'Sam Support', email: 'support@e2e.test', role: 'SUPPORT' } }), 201);
+    const view = ok(await call('POST', '/api/admins', { ...A, body: { name: 'Vera Viewer', email: 'viewer@e2e.test', role: 'VIEWER' } }), 201);
+    assert.equal((await call('POST', '/api/admins', { ...A, body: { name: 'Dup', email: 'support@e2e.test' } })).status, 409);
+    const S1 = ok(await login('support@e2e.test', sup.temporaryPassword));
+    assert.equal(S1.admin.mustChangePassword, true);
+    assert.equal((await call('POST', '/api/auth/password', { token: S1.token, body: { currentPassword: sup.temporaryPassword, newPassword: 'short' } })).status, 400);
+    const S2 = ok(await call('POST', '/api/auth/password', { token: S1.token, body: { currentPassword: sup.temporaryPassword, newPassword: 'Support2Pass!' } }));
+    assert.equal((await call('GET', '/api/auth/me', { token: S1.token })).status, 401, 'old token ends after a password change');
+    const SUP = { token: S2.token };
+    const VIEW = { token: ok(await login('viewer@e2e.test', view.temporaryPassword)).token };
+
+    // Role permissions.
+    ok(await call('GET', '/api/users', VIEW));
+    assert.equal((await call('POST', '/api/providers', { ...VIEW, body: { name: 'X', category: 'Pharmacy', address: 'a', phone: '1' } })).status, 403, 'viewer is read-only');
+    ok(await call('GET', '/api/audit', VIEW));
+    assert.equal((await call('GET', '/api/audit', SUP)).status, 403, 'support cannot read the audit log');
+    assert.equal((await call('GET', '/api/admins', SUP)).status, 403);
+    const rec = ok(await call('GET', '/api/records?limit=1', SUP)).records[0];
+    assert.equal((await call('POST', `/api/records/${rec._id}/break-glass`, { ...SUP, body: { reason: 'x', password: 'Support2Pass!' } })).status, 403, 'break-glass is Super Admin only');
+    const usersP = ok(await call('GET', '/api/users?limit=1&page=1', SUP));
+    assert.equal(usersP.users.length, 1);
+    assert.ok(usersP.total >= 1 && usersP.pages >= 1);
+
+    // Two-factor sign-in for the Support admin.
+    const setup = ok(await call('POST', '/api/auth/2fa/setup', SUP));
+    assert.equal((await call('POST', '/api/auth/2fa/enable', { ...SUP, body: { code: '000000' } })).status, 400);
+    const en = ok(await call('POST', '/api/auth/2fa/enable', { ...SUP, body: { code: totpAt(setup.secret) } }));
+    assert.equal(en.admin.totpEnabled, true);
+    const need = await login('support@e2e.test', 'Support2Pass!');
+    assert.equal(need.status, 401);
+    assert.equal(need.body.totpRequired, true);
+    const reused = await login('support@e2e.test', 'Support2Pass!', totpAt(setup.secret));
+    assert.equal(reused.status, 401, 'a code cannot be used twice');
+    const next = totpAt(setup.secret, Date.now() + 30000);
+    ok(await login('support@e2e.test', 'Support2Pass!', next));
+
+    // Super Admin resets them: 2FA off, new temporary password, old sessions end.
+    const reset = ok(await call('POST', `/api/admins/${sup.admin.id}/reset`, A));
+    assert.equal(reset.admin.totpEnabled, false);
+    assert.equal((await call('GET', '/api/auth/me', SUP)).status, 401);
+    ok(await call('PATCH', `/api/admins/${view.admin.id}`, { ...A, body: { isActive: false } }));
+    assert.equal((await call('GET', '/api/users', VIEW)).status, 401, 'turned-off admin is signed out');
+
+    // Lockout after repeated wrong passwords.
+    for (let i = 0; i < 5; i++) await login('viewer@e2e.test', 'wrong');
+    assert.equal((await login('viewer@e2e.test', 'wrong')).status, 429);
+
+    // GST invoice and refunds for a membership payment made in the app (preview payments).
+    const members = ok(await call('GET', '/api/app/family', U)).members.slice(0, 2).map((m) => m.id);
+    const co = ok(await call('POST', '/api/app/plans/checkout', { ...U, body: { memberIds: members } }));
+    ok(await call('POST', '/api/app/plans/confirm', { ...U, body: { memberIds: members, orderId: co.order.orderId } }));
+    const txs = ok(await call('GET', '/api/billing', A)).transactions;
+    const tx = txs.find((t) => t.transactionId === co.order.orderId);
+    assert.ok(tx && tx.userId, 'payment is linked to the user');
+    const inv1 = ok(await call('GET', `/api/billing/${tx._id}/invoice`, A)).invoice;
+    assert.match(inv1.invoiceNumber, /^MV\/\d{4}\/00001$/);
+    assert.deepEqual(inv1.taxes.map((t) => t.name), ['CGST', 'SGST']);
+    const taxSum = inv1.taxes.reduce((s, t) => s + t.amountInr, 0);
+    assert.ok(Math.abs(inv1.lines[0].taxableValueInr + taxSum - inv1.totalInr) < 0.02, 'taxable + tax = total');
+    assert.equal(ok(await call('GET', `/api/billing/${tx._id}/invoice`, A)).invoice.invoiceNumber, inv1.invoiceNumber, 'number is stable');
+    assert.deepEqual(ok(await call('GET', `/api/billing/${tx._id}/invoice?state=Karnataka`, A)).invoice.taxes.map((t) => t.name), ['IGST']);
+    assert.equal((await call('POST', `/api/billing/${tx._id}/refund`, { ...A, body: { amountInr: 100 } })).status, 400, 'reason required');
+    const part = ok(await call('POST', `/api/billing/${tx._id}/refund`, { ...A, body: { amountInr: 100, reason: 'Billed for an extra day' } })).transaction;
+    assert.equal(part.status, 'Partially Refunded');
+    assert.equal((await call('POST', `/api/billing/${tx._id}/refund`, { ...A, body: { amountInr: tx.amountInr, reason: 'Too much' } })).status, 400);
+    const full = ok(await call('POST', `/api/billing/${tx._id}/refund`, { ...A, body: { reason: 'Cancelled within 7 days' } })).transaction;
+    assert.equal(full.status, 'Refunded');
+    assert.equal(ok(await call('GET', '/api/app/me', U)).user.plan, 'free', 'full refund moves the family to Free');
+
+    // Complimentary plan by support staff, then back to free.
+    const owner = ok(await call('GET', '/api/users?q=vikram', A)).users[0];
+    assert.equal((await call('PATCH', `/api/users/${owner._id}/plan`, { ...A, body: { plan: 'family_premium' } })).status, 400, 'reason required');
+    ok(await call('PATCH', `/api/users/${owner._id}/plan`, { ...A, body: { plan: 'family_premium', months: 2, reason: 'Sorry for the outage' } }));
+    assert.equal(ok(await call('GET', '/api/app/me', U)).user.plan, 'family_premium');
+    ok(await call('PATCH', `/api/users/${owner._id}/plan`, { ...A, body: { plan: 'free', reason: 'Trial ended' } }));
+
+    // Offers: edit, stop showing, delete.
+    const future = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+    const offer = ok(await call('POST', '/api/communications', { ...A, body: { type: 'offer', title: 'Lab test 20% off', body: 'Full body check', expiresAt: future, partnerName: 'LabCo', promoCode: 'MV20', verified: true } }), 201).item;
+    const appOffers = async () => JSON.stringify(ok(await call('GET', '/api/app/offers', U)));
+    assert.ok((await appOffers()).includes('Lab test 20% off'));
+    ok(await call('PATCH', `/api/communications/${offer._id}`, { ...A, body: { title: 'Lab test 25% off' } }));
+    assert.ok((await appOffers()).includes('Lab test 25% off'));
+    ok(await call('POST', `/api/communications/${offer._id}/expire`, A));
+    assert.ok(!(await appOffers()).includes('Lab test 25% off'), 'expired offer leaves the app');
+    ok(await call('DELETE', `/api/communications/${offer._id}`, A));
+    assert.equal((await call('PATCH', `/api/communications/${offer._id}`, { ...A, body: { title: 'x' } })).status, 404);
+
+    // Providers: support can edit and remove.
+    const SUP2 = { token: ok(await login('support@e2e.test', reset.temporaryPassword)).token };
+    const prov = ok(await call('POST', '/api/providers', { ...SUP2, body: { name: 'Edit Me Clinic', category: 'General Clinic', address: '2 Road', phone: '+911100000001' } }), 201).provider;
+    assert.equal(ok(await call('PATCH', `/api/providers/${prov._id}`, { ...SUP2, body: { phone: '+911100000002', verified: true } })).provider.phone, '+911100000002');
+    assert.equal((await call('PATCH', `/api/providers/${prov._id}`, { ...SUP2, body: { category: 'Spa' } })).status, 400);
+    ok(await call('DELETE', `/api/providers/${prov._id}`, SUP2));
+
+    // Support conversation: family writes, support replies, family sees it and answers.
+    const t = ok(await call('POST', '/api/app/support', { ...U, body: { subject: 'Cannot share report', description: 'The share link does not open.', category: 'Sharing' } }), 201).ticket;
+    const replied = ok(await call('POST', `/api/tickets/${t.id}/reply`, { ...SUP2, body: { body: 'Please update the app and try again.' } }));
+    assert.equal(replied.delivered, true);
+    const seen = ok(await call('GET', `/api/app/support/${t.id}`, U)).ticket;
+    assert.equal(seen.messages.length, 2);
+    assert.equal(seen.awaitingReply, true);
+    assert.equal(seen.messages[1].from, 'support');
+    ok(await call('PATCH', `/api/tickets/${t.id}`, { ...SUP2, body: { status: 'Resolved', internalNote: 'Fixed in 1.0.1' } }));
+    const back = ok(await call('POST', `/api/app/support/${t.id}/messages`, { ...U, body: { body: 'Still broken' } }), 201).ticket;
+    assert.equal(back.status, 'Open', 'a family reply reopens the case');
+    assert.ok(!JSON.stringify(back).includes('Fixed in 1.0.1'), 'internal notes stay internal');
+
+    // Health Fund.
+    ok(await call('PUT', '/api/app/health-fund/goal', { ...U, body: { goalInr: 50000, monthlyTargetInr: 2000 } }));
+    ok(await call('POST', '/api/app/health-fund/entries', { ...U, body: { kind: 'deposit', amountInr: 5000, note: 'Salary' } }), 201);
+    assert.equal((await call('POST', '/api/app/health-fund/entries', { ...U, body: { kind: 'withdrawal', amountInr: 9000 } })).status, 400);
+    const fund = ok(await call('POST', '/api/app/health-fund/entries', { ...U, body: { kind: 'withdrawal', amountInr: 1500, note: 'Pharmacy', memberId: 'vikram' } }), 201).fund;
+    assert.equal(fund.balanceInr, 3500);
+    assert.equal(fund.progressPct, 7);
+    const del = ok(await call('DELETE', `/api/app/health-fund/entries/${fund.entries.find((e) => e.kind === 'withdrawal').id}`, U)).fund;
+    assert.equal(del.balanceInr, 5000);
+
+    // Emergency health loan: family requests, support reviews and refers, family is told.
+    assert.equal((await call('POST', '/api/app/loan-requests', { ...U, body: { memberId: 'vikram', amountInr: 80000, purpose: 'Knee surgery', contactPhone: '+919876543210', consentToShare: false } })).status, 400, 'consent needed');
+    const loan = ok(await call('POST', '/api/app/loan-requests', { ...U, body: { memberId: 'vikram', amountInr: 80000, purpose: 'Knee surgery at Apollo', hospital: 'Apollo', contactPhone: '+919876543210', consentToShare: true } }), 201).request;
+    const listed = ok(await call('GET', '/api/loans?status=submitted', SUP2)).requests.find((r) => r.requestCode === loan.requestCode);
+    assert.ok(listed);
+    assert.equal((await call('PATCH', `/api/loans/${listed._id}`, { ...SUP2, body: { status: 'approved' } })).status, 409, 'cannot skip review');
+    ok(await call('PATCH', `/api/loans/${listed._id}`, { ...SUP2, body: { status: 'in_review' } }));
+    assert.equal((await call('PATCH', `/api/loans/${listed._id}`, { ...SUP2, body: { status: 'referred' } })).status, 400, 'partner required');
+    ok(await call('PATCH', `/api/loans/${listed._id}`, { ...SUP2, body: { status: 'referred', partnerName: 'CarePay' } }));
+    const mine = ok(await call('GET', '/api/app/loan-requests', U)).requests.find((r) => r.id === loan.id);
+    assert.equal(mine.status, 'referred');
+    assert.match(mine.noteToFamily, /lending partner/);
+    assert.equal((await call('POST', `/api/app/loan-requests/${loan.id}/withdraw`, U)).status, 200);
+    ok(await call('POST', '/api/app/me/waitlist', { ...U, body: { feature: 'online_consultation' } }));
+    assert.ok(ok(await call('GET', '/api/loans/waitlist', SUP2)).waitlist.some((w) => w.feature === 'online_consultation'));
+  });
 }
