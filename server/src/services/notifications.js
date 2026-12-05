@@ -1,6 +1,7 @@
 import { Notification } from '../models/Notification.js';
 import { User } from '../models/User.js';
 import { pushToUser } from './push.js';
+import { templateFor } from './platformConfig.js';
 
 /**
  * Stores an in-app notification and (optionally) pushes it.
@@ -8,6 +9,9 @@ import { pushToUser } from './push.js';
  * which must not contain medicine names, record titles or results.
  */
 export async function notify(ownerId, n) {
+  // Admin settings (doc M22): a type can be switched off, or its lock-screen text changed.
+  const tpl = await templateFor(n.type).catch(() => null);
+  if (tpl && tpl.enabled === false) return null;
   const doc = await Notification.create({
     ownerId,
     memberId: n.memberId || '',
@@ -15,12 +19,12 @@ export async function notify(ownerId, n) {
     priority: n.priority || 'normal',
     title: n.title,
     body: n.body || '',
-    pushTitle: n.pushTitle || 'MediVault',
-    pushBody: n.pushBody || 'You have a new update in MediVault.',
+    pushTitle: tpl?.pushTitle || n.pushTitle || 'MediVault',
+    pushBody: tpl?.pushBody || n.pushBody || 'You have a new update in MediVault.',
     data: n.data || {},
     reminderId: n.reminderId || null,
   });
-  if (n.push === false) return doc;
+  if (n.push === false || tpl?.pushEnabled === false) return doc;
 
   const user = await User.findById(ownerId).select('settings status').lean();
   if (!user || user.status === 'suspended') return doc;

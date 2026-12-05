@@ -5,6 +5,7 @@ import { Provider } from '../../models/Provider.js';
 import { SupportTicket } from '../../models/SupportTicket.js';
 import { ah, parse, badRequest, notFound, shortCode, ciRegex } from '../../lib/http.js';
 import { searchNearby, placeDetails, geocode, NEARBY_CATEGORIES, PLACES_DISCLAIMER } from '../../services/places.js';
+import { getPlatformConfig, visibleNearbyCategories } from '../../services/platformConfig.js';
 
 const router = express.Router();
 
@@ -27,8 +28,9 @@ const querySchema = z.object({
   radius: z.coerce.number().int().min(200).max(50000).optional(),
 });
 
-router.get('/categories', (req, res) =>
-  res.json({ categories: Object.entries(NEARBY_CATEGORIES).map(([id, c]) => ({ id, label: c.label, tone: c.tone })), disclaimer: PLACES_DISCLAIMER })
+router.get(
+  '/categories',
+  ah(async (req, res) => res.json({ categories: await visibleNearbyCategories(), disclaimer: PLACES_DISCLAIMER }))
 );
 
 /** GET /nearby?lat=&lng=&category=&q=&radius=  (or ?address= for a manually typed location) */
@@ -44,12 +46,13 @@ router.get(
       lng = resolvedLocation.lng;
     }
     if ((lat == null || lng == null) && !q.q) throw badRequest('Send lat/lng, an address, or a search keyword.');
-    const results = await searchNearby({ lat, lng, category: q.category, q: q.q, radiusM: q.radius });
+    const cfg = (await getPlatformConfig()).nearby;
+    const results = await searchNearby({ lat, lng, category: q.category, q: q.q, radiusM: q.radius || cfg.defaultRadiusKm * 1000 });
 
     const curatedFilter = { verified: true };
     if (q.category !== 'all' && CURATED_MAP[q.category]) curatedFilter.category = { $in: CURATED_MAP[q.category] };
     if (q.q) curatedFilter.name = ciRegex(q.q);
-    const curated = await Provider.find(curatedFilter).limit(10).lean();
+    const curated = cfg.showCurated && cfg.curatedLimit > 0 ? await Provider.find(curatedFilter).limit(cfg.curatedLimit).lean() : [];
 
     res.json({
       location: lat != null ? { lat, lng, ...(resolvedLocation ? { formattedAddress: resolvedLocation.formattedAddress } : {}) } : null,

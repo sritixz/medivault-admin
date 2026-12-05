@@ -1,25 +1,30 @@
 // App bootstrap data (no auth): categories, relations, enums and limits the app's forms use.
 import express from 'express';
 import { config } from '../../config/env.js';
-import { RECORD_CATEGORIES } from '../../models/MedicalRecord.js';
 import { RELATIONS, BLOOD_GROUPS, MEMBER_COLORS } from '../../models/User.js';
 import { MEDICINE_FREQUENCIES } from '../../models/Medicine.js';
 import { VITAL_TYPES } from '../../models/Vital.js';
-import { NEARBY_CATEGORIES } from '../../services/places.js';
+import { visibleRecordCategories, visibleNearbyCategories } from '../../services/platformConfig.js';
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res, next) => {
+  let recordCategories, nearbyCategories;
+  try {
+    [recordCategories, nearbyCategories] = await Promise.all([visibleRecordCategories(), visibleNearbyCategories()]);
+  } catch (err) {
+    return next(err);
+  }
   res.json({
     apiVersion: '1',
-    recordCategories: ['All records', ...RECORD_CATEGORIES],
+    recordCategories: ['All records', ...recordCategories],
     recordSources: ['camera', 'pdf_upload', 'gallery', 'manual'],
     relations: RELATIONS,
     bloodGroups: BLOOD_GROUPS,
     memberColors: MEMBER_COLORS,
     medicineFrequencies: MEDICINE_FREQUENCIES,
     foodTimings: ['before_food', 'after_food', 'with_food', 'empty_stomach', 'any'],
-    nearbyCategories: Object.entries(NEARBY_CATEGORIES).map(([id, c]) => ({ id, label: c.label })),
+    nearbyCategories: nearbyCategories.map(({ id, label }) => ({ id, label })),
     vitalTypes: Object.entries(VITAL_TYPES).map(([id, t]) => ({ id, ...t })),
     uploads: { maxFileMb: config.storage.maxFileMb, maxPages: config.storage.maxPages, accepted: ['application/pdf', 'image/jpeg', 'image/png'] },
     auth: { otpLength: config.otp.length, otpTtlSec: config.otp.ttlSec, resendAfterSec: config.otp.resendCooldownSec, channels: ['email', 'sms'] },

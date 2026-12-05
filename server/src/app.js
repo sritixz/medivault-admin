@@ -19,6 +19,7 @@ import billingRoutes from './routes/billing.js';
 import auditRoutes from './routes/audit.js';
 import ordersRoutes from './routes/orders.js';
 import adminsRoutes from './routes/admins.js';
+import platformRoutes from './routes/platform.js';
 import loansRoutes from './routes/loans.js';
 
 import mobileApi from './mobile/index.js';
@@ -70,6 +71,7 @@ export function createApp() {
   app.use('/api/orders', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), ordersRoutes);
   app.use('/api/loans', requireAdmin, permit({ read: ALL, write: ['SUPPORT'] }), loansRoutes);
   app.use('/api/admins', requireAdmin, permit(), adminsRoutes);
+  app.use('/api/platform', requireAdmin, permit({ read: ALL }), platformRoutes);
 
   // Admin console frontend
   app.use(express.static(clientDir));

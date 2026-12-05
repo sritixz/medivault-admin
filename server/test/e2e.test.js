@@ -694,4 +694,53 @@ if (!MONGO) {
     ok(await call('POST', '/api/app/me/waitlist', { ...U, body: { feature: 'online_consultation' } }));
     assert.ok(ok(await call('GET', '/api/loans/waitlist', SUP2)).waitlist.some((w) => w.feature === 'online_consultation'));
   });
+  test('platform settings: notification templates, record categories, nearby discovery, storage', async () => {
+    const A = { token: ok(await call('POST', '/api/auth/login', { token: null, body: { email: 'admin@e2e.test', password: 'Adm1n!pass' } })).token };
+    const U = { token: (await signIn({ email: 'Vikram@Example.com' })).accessToken };
+
+    const cfg = ok(await call('GET', '/api/platform/config', A));
+    assert.ok(cfg.config.notificationTemplates.some((t) => t.type === 'refill'));
+    assert.ok(cfg.config.notificationTemplates.find((t) => t.type === 'system').locked);
+    assert.ok(cfg.options.recordCategories.length > 3);
+
+    // Templates: refill alerts off, system cannot be turned off, unknown types rejected.
+    assert.equal((await call('PUT', '/api/platform/notification-templates', { ...A, body: { templates: [{ type: 'nope' }] } })).status, 400);
+    const t = ok(await call('PUT', '/api/platform/notification-templates', {
+      ...A,
+      body: { templates: [{ type: 'refill', enabled: false }, { type: 'system', enabled: false }, { type: 'appointment', pushTitle: 'Visit soon', pushBody: 'Open MediVault for details.' }] },
+    })).config.notificationTemplates;
+    assert.equal(t.find((x) => x.type === 'refill').enabled, false);
+    assert.equal(t.find((x) => x.type === 'system').enabled, true);
+    assert.equal(t.find((x) => x.type === 'appointment').pushTitle, 'Visit soon');
+
+    const before = ok(await call('GET', '/api/app/notifications', U)).notifications.filter((n) => n.type === 'refill').length;
+    const med = ok(await call('POST', '/api/app/medicines', { ...U, body: { name: 'Platform Test Pill', memberId: 'vikram', times: ['08:00'], stockQuantity: 2, refillThreshold: 1 } }), 201).medicine;
+    ok(await call('POST', `/api/app/medicines/${med.id}/doses`, { ...U, body: { status: 'taken', time: '08:00' } }), 201);
+    const after = ok(await call('GET', '/api/app/notifications', U)).notifications.filter((n) => n.type === 'refill').length;
+    assert.equal(after, before, 'refill alerts switched off create no notification');
+    ok(await call('PUT', '/api/platform/notification-templates', { ...A, body: { templates: [] } }));
+
+    // Record categories: hide one; the app's list and meta follow, existing records stay listed.
+    const cats = cfg.options.recordCategories;
+    assert.equal((await call('PUT', '/api/platform/record-categories', { ...A, body: { categories: cats.map((name) => ({ name, enabled: false })) } })).status, 400, 'at least one stays on');
+    ok(await call('PUT', '/api/platform/record-categories', { ...A, body: { categories: cats.map((name, i) => ({ name, enabled: name !== 'Dental', order: cats.length - i })) } }));
+    const listCats = ok(await call('GET', '/api/app/records?limit=1', U)).categories;
+    assert.ok(!listCats.includes('Dental'));
+    assert.equal(listCats[1], cats[cats.length - 1], 'admin order is used');
+    assert.ok(!ok(await call('GET', '/api/app/meta', { token: null })).recordCategories.includes('Dental'));
+    ok(await call('PUT', '/api/platform/record-categories', { ...A, body: { categories: [] } }));
+
+    // Nearby discovery.
+    assert.equal((await call('PUT', '/api/platform/nearby', { ...A, body: { defaultRadiusKm: 0 } })).status, 400);
+    const firstCat = ok(await call('GET', '/api/app/nearby/categories', U)).categories[0].id;
+    ok(await call('PUT', '/api/platform/nearby', { ...A, body: { defaultRadiusKm: 8, enabledCategories: [firstCat], showCurated: false, curatedLimit: 5 } }));
+    const nc = ok(await call('GET', '/api/app/nearby/categories', U)).categories;
+    assert.deepEqual(nc.map((c) => c.id), [firstCat]);
+    ok(await call('PUT', '/api/platform/nearby', { ...A, body: { defaultRadiusKm: 5, enabledCategories: [], showCurated: true, curatedLimit: 10 } }));
+
+    // Storage & processing.
+    const st = ok(await call('GET', '/api/platform/storage', A));
+    assert.ok(st.totals.files >= 0 && Array.isArray(st.byPurpose) && typeof st.processing.pendingReview === 'number');
+    assert.ok(ok(await call('GET', '/api/audit', A)).logs.some((l) => l.action === 'UPDATE_PLATFORM_CONFIG'));
+  });
 }

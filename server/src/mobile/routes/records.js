@@ -3,6 +3,7 @@ import express from 'express';
 import crypto from 'crypto';
 import { z } from 'zod';
 import { MedicalRecord, RECORD_CATEGORIES } from '../../models/MedicalRecord.js';
+import { visibleRecordCategories } from '../../services/platformConfig.js';
 import { Medicine, MEDICINE_FREQUENCIES } from '../../models/Medicine.js';
 import { StoredFile } from '../../models/StoredFile.js';
 import { Share } from '../../models/Share.js';
@@ -119,7 +120,7 @@ export async function listRecords(req, res) {
     MedicalRecord.find(filter).select('-ocr.text').sort(SORTS[q.sort]).skip(skip).limit(limit).lean(),
     MedicalRecord.countDocuments(filter),
   ]);
-  res.json({ records: records.map((r) => serializeRecord(r)), total, page, limit, categories: ['All records', ...RECORD_CATEGORIES] });
+  res.json({ records: records.map((r) => serializeRecord(r)), total, page, limit, categories: ['All records', ...(await visibleRecordCategories())] });
 }
 
 router.get('/', ah(listRecords));

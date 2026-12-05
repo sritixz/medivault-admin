@@ -61,3 +61,5 @@ npm test          # unit + HTTP smoke tests (no database needed)
 - `GET /api/tickets` · `PATCH /api/tickets/:id`
 - `GET /api/billing`
 - `GET /api/audit`
+- `GET /api/platform/config` · `PUT /api/platform/notification-templates` · `PUT /api/platform/record-categories` · `PUT /api/platform/nearby` (Super Admin to change; everyone can read)
+- `GET /api/platform/storage` — storage totals by purpose and driver, top users, OCR job and record status, recent OCR failures

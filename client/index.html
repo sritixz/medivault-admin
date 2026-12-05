@@ -163,6 +163,10 @@
         <i data-lucide="credit-card" class="w-4 h-4"></i>
         <span>Plans & Billing</span>
       </button>
+      <button onclick="switchTab('platform'); loadPlatform()" id="nav-platform" class="nav-item w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-[13px] font-medium transition text-[#65727B] dark:text-slate-400 hover:bg-[#F3F8FC] dark:hover:bg-[#202E3C] hover:text-[#122331] dark:hover:text-white">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>Platform &amp; Storage</span>
+      </button>
     </nav>
 
     <!-- Bottom Security / Settings Link -->
@@ -1260,6 +1264,14 @@
       <!-- ========================================================================= -->
       <!-- TAB 9: AUDIT LOGS & SUPER ADMIN SETTINGS -->
       <!-- ========================================================================= -->
+      <div id="tab-platform" class="tab-pane hidden space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-[#122331] dark:text-white">Platform &amp; Storage</h2>
+          <p class="text-xs text-[#65727B] dark:text-slate-400 mt-0.5">Notification templates, record categories and nearby discovery for the app, plus storage and report-reading health.</p>
+        </div>
+        <div id="platform-body" class="space-y-6"><p class="text-xs text-[#65727B]">Sign in to the API to see platform settings.</p></div>
+      </div>
+
       <div id="tab-security" class="tab-pane hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white dark:bg-[#18232E] card-gentle border border-[#E6EEF5] dark:border-[#243442] p-6 space-y-3">
@@ -2612,5 +2624,6 @@
     });
   </script>
   <script src="console-features.js"></script>
+  <script src="platform-config.js"></script>
 </body>
 </html>

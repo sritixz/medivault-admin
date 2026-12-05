@@ -61,10 +61,31 @@ The companion app changes are on the same branch name in `medivault-flutter`.
 - **Paging**: users, records, orders, billing, audit log, cases and loans load in pages with "Load
   more" (audit export up to 1000 rows).
 
+## Platform settings and storage (doc M22)
+- New **Platform & Storage** tab. Notification templates: turn each type on or off, turn off its push,
+  or change its push title and text (system and emergency-link messages cannot be turned off).
+- Record categories: show or hide, and set the order the app shows them in (an empty list resets to
+  the defaults; at least one must stay on). Nearby discovery: default radius, which place types show,
+  and whether curated places show and how many.
+- Storage and OCR health: bytes by purpose and storage driver, uploads in the last 24 hours, the
+  biggest users, OCR job and record status, records waiting for review and recent failures.
+- The app API reads these settings (`/meta`, `/records` categories, `/nearby`), and notifications
+  follow the templates. Changes are written to the audit log (`UPDATE_PLATFORM_CONFIG`).
+
+## Mobile app: remaining features and premium redesign
+- New screens: profile (photo, health basics, emergency contacts, change phone or email with a code),
+  notification inbox, activity log, lab trends, prescriptions, medicine detail (stock, refills,
+  stop/complete/resume, dose history), appointment actions, insurance policy detail (renew,
+  documents, claims), emergency QR, share detail (extend, access log), server search, health summary.
+- Premium design: same brand colours and the same place for every feature; new typography,
+  spacing, rounded cards with soft shadows, skeleton loading, illustrated empty and error states,
+  bottom sheets, haptics, page transitions, pull to refresh and a Material 3 navigation bar.
+- Hindi text for all new screens.
+
 ## Testing
 - `cd server && npm test` without a database: 34 tests, 33 pass, 1 skipped (the end-to-end suite).
 - With MongoDB 7.0 (`MONGO_URI_TEST=mongodb://127.0.0.1:27017/medivault_e2e_test npm test`):
-  51 tests, 51 pass, including the admin console test and the new test for roles, two-factor,
-  invoices, refunds, content, support replies, Health Fund and loans.
+  52 tests, 52 pass, including the admin console test, the test for roles, two-factor,
+  invoices, refunds, content, support replies, Health Fund and loans, and the platform settings test.
 - Admin console checked in a browser against a seeded local server: sign-in, dashboard, billing,
   bell menu, chart periods, user drawer, orders tab, break-glass refusal and audit log.

@@ -33,7 +33,7 @@ Response field names match the Flutter models in `lib/core/models/` (`MedicalRec
 ### Meta and account
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/meta` | Categories, relations, blood groups, medicine frequencies, vital types, nearby categories, upload limits, OTP settings (no auth) |
+| GET | `/meta` | Categories, relations, blood groups, medicine frequencies, vital types, nearby categories, upload limits, OTP settings (no auth). Record and nearby categories follow the admin's Platform settings |
 | POST | `/auth/otp/request` · `/auth/otp/verify` · `/auth/refresh` · `/auth/logout` | OTP sign-in and sessions |
 | PUT | `/auth/push-token` | Register the device's FCM token |
 | GET / PATCH | `/me` | Profile (name, DOB, gender, blood group, allergies, conditions, city ...) |
@@ -163,7 +163,7 @@ Response field names match the Flutter models in `lib/core/models/` (`MedicalRec
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/nearby?lat=&lng=` or `?address=` `&category=&q=&radius=` | Hospitals, clinics, labs, pharmacies, dentists ... (Google Places) |
-| GET | `/nearby/categories` · `/nearby/geocode?address=` | Categories / address to coordinates |
+| GET | `/nearby/categories` · `/nearby/geocode?address=` | Categories / address to coordinates. The default radius, place types and curated places come from the admin's Platform settings |
 | GET | `/nearby/places/:placeId` | Place details (phone, hours, map link) |
 | POST | `/nearby/report` | Report wrong place information (goes to admin providers queue) |
 | GET | `/offers` · POST `/offers/:id/redeem` | Health offers |
@@ -258,7 +258,13 @@ The app on branch `feature/end-to-end-integration` uses every route above: sign-
 vault, records, family, medicines, appointments, insurance, emergency, sharing, nearby, offers and
 orders, plans with Razorpay, push token registration, signed-in devices, caregivers (with
 `X-Vault-Owner`), support conversations, reminders, vitals, vaccinations, Health Fund and loan
-requests, settings (including `language`), export and deletion.
+requests, settings (including `language`), export and deletion. It also covers the profile (photo,
+emergency contacts, contact change), notification inbox, activity log, lab trends, prescriptions,
+medicine detail and dose history, appointment status, insurance renewals/documents/claims, the
+emergency QR link, share extend and access log, timeline and health summary, and server search.
+
+Notifications follow the admin's templates: a type turned off is not sent, and a type can have its
+push turned off or its push title and text changed.
 
 Push `data` carries `notificationId`, `type` and, for reminders, `reminderId`, `refModel`, `refId`,
 `scheduledAt` for deep links. Lock-screen text is generic; the full text comes from `GET /notifications`.
